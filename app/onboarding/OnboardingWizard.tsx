@@ -205,8 +205,7 @@ export default function OnboardingWizard({
         if (error.code === "23505") {
           if (error.message?.includes("user_id")) {
             // Kullanıcının zaten işletmesi varsa doğrudan panele yönlendir
-            router.push("/dashboard");
-            router.refresh();
+            window.location.href = "/dashboard";
             return;
           }
           setSlugStatus("taken");
@@ -222,8 +221,7 @@ export default function OnboardingWizard({
         return;
       }
 
-      router.push("/dashboard");
-      router.refresh();
+      window.location.href = "/dashboard";
     } catch {
       setFormError("Beklenmeyen bir bağlantı hatası oluştu. Lütfen tekrar deneyin.");
       setSubmitting(false);

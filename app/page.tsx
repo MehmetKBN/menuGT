@@ -149,17 +149,21 @@ async function HeaderAuthActions() {
 
   if (session.isLoggedIn) {
     return (
-      <div className="flex items-center gap-2.5">
-        <span className="hidden md:inline-flex items-center gap-1.5 text-xs font-medium text-emerald-800 bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-xl">
-          <UserCheck className="w-3.5 h-3.5 text-emerald-600" />
-          <span>{session.businessName ?? session.email}</span>
+      <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+        <span className="hidden md:inline-flex items-center gap-1.5 text-xs font-medium text-emerald-800 bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-xl max-w-[180px] truncate">
+          <UserCheck className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+          <span className="truncate">
+            {session.businessName ?? session.email}
+          </span>
         </span>
         <Link
           href="/dashboard"
-          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-xs sm:text-sm font-semibold shadow-sm shadow-orange-600/20 transition-all"
+          prefetch={false}
+          className="inline-flex items-center gap-1.5 px-3 py-2 sm:px-4 sm:py-2 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-xs sm:text-sm font-semibold shadow-sm shadow-orange-600/20 transition-all whitespace-nowrap"
         >
-          <LayoutDashboard className="w-4 h-4" />
-          <span>Yönetim Paneli</span>
+          <LayoutDashboard className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
+          <span className="sm:hidden">Panel</span>
+          <span className="hidden sm:inline">Yönetim Paneli</span>
         </Link>
         <LogoutButton />
       </div>
@@ -167,20 +171,21 @@ async function HeaderAuthActions() {
   }
 
   return (
-    <div className="flex items-center gap-2.5">
+    <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
       <Link
         href="/login"
-        className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-700 hover:text-orange-600 hover:bg-orange-50/60 transition-all"
+        className="inline-flex items-center gap-1 px-2.5 py-2 sm:px-3.5 sm:py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-700 hover:text-orange-600 hover:bg-orange-50/60 transition-all whitespace-nowrap"
       >
-        <LogIn className="w-4 h-4" />
+        <LogIn className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
         <span>Giriş Yap</span>
       </Link>
       <Link
         href="/login?tab=register"
-        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-xs sm:text-sm font-semibold shadow-sm shadow-orange-600/20 transition-all"
+        className="inline-flex items-center gap-1 px-3 py-2 sm:px-4 sm:py-2 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-xs sm:text-sm font-semibold shadow-sm shadow-orange-600/20 transition-all whitespace-nowrap"
       >
-        <span>Ücretsiz Kayıt Ol</span>
-        <ArrowRight className="w-4 h-4" />
+        <span className="sm:hidden">Kayıt Ol</span>
+        <span className="hidden sm:inline">Ücretsiz Kayıt Ol</span>
+        <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0 hidden sm:inline" />
       </Link>
     </div>
   );
@@ -192,26 +197,27 @@ async function HeroActionButtons() {
   if (session.isLoggedIn) {
     return (
       <div className="space-y-3 pt-2">
-        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-medium">
+        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-medium max-w-full">
           <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-          <span>
+          <span className="truncate">
             <strong>{session.email}</strong> olarak giriş yaptınız
             {session.businessName ? ` (${session.businessName})` : ""}
           </span>
         </div>
 
-        <div className="flex flex-col sm:flex-row items-center justify-center gap-3.5">
+        <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
           <Link
             href="/dashboard"
+            prefetch={false}
             className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-2xl bg-orange-600 hover:bg-orange-700 text-white font-bold text-sm shadow-md shadow-orange-600/25 transition-all"
           >
-            <LayoutDashboard className="w-4 h-4" />
-            <span>
+            <LayoutDashboard className="w-4 h-4 shrink-0" />
+            <span className="truncate">
               {session.businessName
-                ? `${session.businessName} Yönetim Paneline Git`
+                ? `${session.businessName} Paneline Git`
                 : "İşletme Kurulumuna Devam Et"}
             </span>
-            <ArrowRight className="w-4 h-4" />
+            <ArrowRight className="w-4 h-4 shrink-0" />
           </Link>
 
           {session.businessSlug && (
@@ -220,7 +226,7 @@ async function HeroActionButtons() {
               className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-2xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-800 font-semibold text-sm shadow-xs transition-all"
             >
               <span>Canlı Menüm (/m/{session.businessSlug})</span>
-              <ExternalLink className="w-4 h-4 text-orange-600" />
+              <ExternalLink className="w-4 h-4 text-orange-600 shrink-0" />
             </Link>
           )}
         </div>
@@ -253,44 +259,44 @@ async function SupabaseStatusCard() {
   const status = await checkSupabaseStatus();
 
   return (
-    <div className="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-6 sm:p-8 space-y-5">
-      <div className="flex items-center justify-between border-b border-slate-100 pb-4">
-        <div className="flex items-center gap-3">
-          <div className="p-2.5 rounded-xl bg-slate-100 text-slate-700">
+    <div className="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 sm:p-8 space-y-5">
+      <div className="flex items-center justify-between gap-2 border-b border-slate-100 pb-4">
+        <div className="flex items-center gap-3 min-w-0">
+          <div className="p-2.5 rounded-xl bg-slate-100 text-slate-700 shrink-0">
             <Database className="w-5 h-5" />
           </div>
-          <div>
-            <h2 className="text-base font-bold text-slate-900">
+          <div className="min-w-0">
+            <h2 className="text-sm sm:text-base font-bold text-slate-900 truncate">
               Sistem ve Veritabanı Bağlantı Durumu
             </h2>
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-slate-500 truncate">
               Supabase İstemcisi ve PostgreSQL Şema Kontrolü
             </p>
           </div>
         </div>
 
         {status.state === "connected_ready" && (
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800">
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800 shrink-0">
             <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
             Aktif & Hazır
           </span>
         )}
         {status.state === "connected_no_tables" && (
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-800">
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-800 shrink-0">
             <span className="w-2 h-2 rounded-full bg-amber-500 animate-pulse" />
-            Tablo Kurulumu Bekleniyor
+            Tablo Bekleniyor
           </span>
         )}
         {status.state === "unconfigured" && (
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-800">
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-800 shrink-0">
             <span className="w-2 h-2 rounded-full bg-amber-500" />
-            Yapılandırma Bekleniyor
+            Yapılandırma
           </span>
         )}
         {status.state === "error" && (
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-red-100 text-red-800">
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-red-100 text-red-800 shrink-0">
             <span className="w-2 h-2 rounded-full bg-red-500" />
-            Bağlantı Hatası
+            Hata
           </span>
         )}
       </div>
@@ -389,13 +395,13 @@ export default function HomePage() {
     <main className="min-h-screen bg-gradient-to-b from-orange-50/70 via-white to-slate-50 flex flex-col justify-between">
       {/* Üst Bar */}
       <header className="w-full border-b border-orange-100 bg-white/80 backdrop-blur-md sticky top-0 z-10">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
-          <div className="flex items-center gap-2.5">
-            <div className="w-10 h-10 rounded-xl bg-orange-600 flex items-center justify-center text-white shadow-sm shadow-orange-600/20">
-              <QrCode className="w-5 h-5" />
+        <div className="max-w-5xl mx-auto px-3.5 sm:px-6 h-16 flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2 shrink-0">
+            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-orange-600 flex items-center justify-center text-white shadow-sm shadow-orange-600/20 shrink-0">
+              <QrCode className="w-4 h-4 sm:w-5 sm:h-5" />
             </div>
-            <div>
-              <span className="font-bold text-xl tracking-tight text-slate-900">
+            <div className="flex items-center">
+              <span className="font-bold text-lg sm:text-xl tracking-tight text-slate-900">
                 menu<span className="text-orange-600">GT</span>
               </span>
               <span className="hidden sm:inline-block ml-2 text-xs font-medium px-2 py-0.5 rounded-full bg-orange-100 text-orange-700">
@@ -406,7 +412,7 @@ export default function HomePage() {
 
           <Suspense
             fallback={
-              <div className="h-9 w-36 rounded-xl bg-slate-100 animate-pulse" />
+              <div className="h-9 w-28 sm:w-36 rounded-xl bg-slate-100 animate-pulse" />
             }
           >
             <HeaderAuthActions />
@@ -415,7 +421,7 @@ export default function HomePage() {
       </header>
 
       {/* Ana İçerik */}
-      <section className="max-w-4xl mx-auto px-4 sm:px-6 py-12 sm:py-16 w-full space-y-10">
+      <section className="max-w-4xl mx-auto px-4 sm:px-6 py-10 sm:py-16 w-full space-y-10">
         {/* Karşılama Başlığı ve CTA Butonları */}
         <div className="text-center space-y-5">
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-orange-100/80 text-orange-800 text-xs font-semibold">

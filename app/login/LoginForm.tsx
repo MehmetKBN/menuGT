@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { createClient } from "@/utils/supabase/client";
 import {
@@ -33,7 +33,10 @@ function translateAuthError(message: string): string {
   if (lower.includes("password should be at least")) {
     return "Şifreniz en az 6 karakter uzunluğunda olmalıdır.";
   }
-  if (lower.includes("unable to validate email address") || lower.includes("invalid email")) {
+  if (
+    lower.includes("unable to validate email address") ||
+    lower.includes("invalid email")
+  ) {
     return "Lütfen geçerli bir e-posta adresi girin.";
   }
   if (lower.includes("rate limit") || lower.includes("too many requests")) {
@@ -43,7 +46,6 @@ function translateAuthError(message: string): string {
 }
 
 export default function LoginForm() {
-  const router = useRouter();
   const searchParams = useSearchParams();
   const initialMode: AuthMode =
     searchParams.get("tab") === "register" ? "register" : "login";
@@ -101,8 +103,8 @@ export default function LoginForm() {
           return;
         }
 
-        router.push("/dashboard");
-        router.refresh();
+        // Tam sayfa yönlendirmesi ile önceki hesaptan kalan önbelleği sıfırla
+        window.location.href = "/dashboard";
       } else {
         const { data, error } = await supabase.auth.signUp({
           email: trimmedEmail,
@@ -120,8 +122,7 @@ export default function LoginForm() {
 
         // Eğer Supabase'de e-posta onayı kapalıysa doğrudan oturum açılır
         if (data.session) {
-          router.push("/onboarding");
-          router.refresh();
+          window.location.href = "/onboarding";
           return;
         }
 
@@ -314,7 +315,9 @@ export default function LoginForm() {
               ) : (
                 <>
                   <span>
-                    {mode === "login" ? "Giriş Yap" : "Hesap Oluştur ve Devam Et"}
+                    {mode === "login"
+                      ? "Giriş Yap"
+                      : "Hesap Oluştur ve Devam Et"}
                   </span>
                   <ArrowRight className="w-4 h-4" />
                 </>
@@ -372,4 +375,3 @@ export default function LoginForm() {
     </div>
   );
 }
-
