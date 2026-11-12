@@ -1,0 +1,137 @@
+import { Suspense } from "react";
+import type { Metadata } from "next";
+import Link from "next/link";
+import { createClient } from "@/utils/supabase/server";
+import { Business, Category, Product } from "@/types/database";
+import PublicMenuClient from "./PublicMenuClient";
+import { QrCode, SearchX, ArrowLeft, Loader2 } from "lucide-react";
+
+type PageProps = {
+  params: Promise<{ slug: string }>;
+};
+
+export async function generateMetadata({
+  params,
+}: PageProps): Promise<Metadata> {
+  const { slug } = await params;
+
+  try {
+    const supabase = await createClient();
+    const { data: business } = await supabase
+      .from("businesses")
+      .select("business_name")
+      .eq("slug", slug)
+      .maybeSingle();
+
+    if (!business) {
+      return {
+        title: "Menü Bulunamadı | menuGT",
+        description: "Aradığınız işletme menüsü bulunamadı.",
+      };
+    }
+
+    return {
+      title: `${business.business_name} - Dijital Menü`,
+      description: `${business.business_name} güncel dijital QR menüsü ve fiyat listesi.`,
+    };
+  } catch {
+    return {
+      title: "Dijital Menü | menuGT",
+    };
+  }
+}
+
+async function PublicMenuContent({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
+  const { slug } = await params;
+  const supabase = await createClient();
+
+  const { data: business } = await supabase
+    .from("businesses")
+    .select("*")
+    .eq("slug", slug)
+    .maybeSingle();
+
+  // İşletme bulunamadıysa şık 404 ekranı göster
+  if (!business) {
+    return (
+      <div className="min-h-screen bg-gradient-to-b from-orange-50/70 via-white to-slate-50 flex items-center justify-center p-4">
+        <div className="max-w-md w-full bg-white rounded-3xl border border-slate-200/80 shadow-xl p-8 text-center space-y-5">
+          <div className="w-16 h-16 rounded-2xl bg-orange-100 text-orange-600 flex items-center justify-center mx-auto">
+            <SearchX className="w-8 h-8" />
+          </div>
+
+          <div className="space-y-2">
+            <h1 className="text-2xl font-extrabold text-slate-900 tracking-tight">
+              İşletme veya Menü Bulunamadı
+            </h1>
+            <p className="text-sm text-slate-600 leading-relaxed">
+              Aradığınız{" "}
+              <code className="px-2 py-0.5 rounded bg-slate-100 font-mono text-orange-700 font-semibold">
+                /m/{slug}
+              </code>{" "}
+              adresine ait aktif bir dijital menü kaydı bulunmuyor. Link değişmiş
+              veya yanlış yazılmış olabilir.
+            </p>
+          </div>
+
+          <div className="pt-2">
+            <Link
+              href="/"
+              className="inline-flex items-center justify-center gap-2 w-full py-3 px-5 rounded-xl bg-orange-600 hover:bg-orange-700 text-white font-bold text-sm shadow-sm shadow-orange-600/20 transition-all"
+            >
+              <ArrowLeft className="w-4 h-4" />
+              <span>menuGT Ana Sayfasına Dön</span>
+            </Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // Kategorileri ve ürünleri sort_order sırasına göre çek
+  const [{ data: categories }, { data: products }] = await Promise.all([
+    supabase
+      .from("categories")
+      .select("*")
+      .eq("business_id", business.id)
+      .order("sort_order", { ascending: true }),
+    supabase
+      .from("products")
+      .select("*")
+      .eq("business_id", business.id)
+      .order("sort_order", { ascending: true }),
+  ]);
+
+  return (
+    <PublicMenuClient
+      business={business as Business}
+      categories={(categories ?? []) as Category[]}
+      products={(products ?? []) as Product[]}
+    />
+  );
+}
+
+export default function PublicMenuPage({ params }: PageProps) {
+  return (
+    <Suspense
+      fallback={
+        <div className="min-h-screen bg-slate-50 flex flex-col items-center justify-center gap-3 p-4 text-slate-600">
+          <div className="w-12 h-12 rounded-2xl bg-orange-600 flex items-center justify-center text-white shadow-md shadow-orange-600/20">
+            <QrCode className="w-6 h-6" />
+          </div>
+          <div className="flex items-center gap-2 text-sm font-medium">
+            <Loader2 className="w-4 h-4 animate-spin text-orange-600" />
+            <span>Menü yükleniyor...</span>
+          </div>
+        </div>
+      }
+    >
+      <PublicMenuContent params={params} />
+    </Suspense>
+  );
+}
+
