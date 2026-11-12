@@ -9,12 +9,7 @@ export async function updateSession(request: NextRequest) {
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 
-  // Henüz .env.local ayarlanmamışsa veya geçerli bir URL değilse hataya düşmeden devam et
-  if (
-    !supabaseUrl ||
-    !supabaseAnonKey ||
-    !supabaseUrl.startsWith("http")
-  ) {
+  if (!supabaseUrl || !supabaseAnonKey || !supabaseUrl.startsWith("http")) {
     return supabaseResponse;
   }
 
@@ -37,8 +32,28 @@ export async function updateSession(request: NextRequest) {
     },
   });
 
-  await supabase.auth.getUser();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  const pathname = request.nextUrl.pathname;
+  const isProtectedRoute =
+    pathname.startsWith("/dashboard") || pathname.startsWith("/onboarding");
+  const isLoginRoute = pathname.startsWith("/login");
+
+  // 1) Giriş yapmamış kullanıcı korumalı rotalara (/dashboard veya /onboarding) girmeye çalışırsa /login'e yönlendir
+  if (isProtectedRoute && !user) {
+    const redirectUrl = request.nextUrl.clone();
+    redirectUrl.pathname = "/login";
+    return NextResponse.redirect(redirectUrl);
+  }
+
+  // 2) Giriş yapmış kullanıcı /login sayfasına girerse /dashboard'a yönlendir
+  if (isLoginRoute && user) {
+    const redirectUrl = request.nextUrl.clone();
+    redirectUrl.pathname = "/dashboard";
+    return NextResponse.redirect(redirectUrl);
+  }
 
   return supabaseResponse;
 }
-

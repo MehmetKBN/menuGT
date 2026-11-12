@@ -1,5 +1,7 @@
 import { Suspense } from "react";
+import Link from "next/link";
 import { createClient } from "@/utils/supabase/server";
+import LogoutButton from "@/app/dashboard/LogoutButton";
 import {
   QrCode,
   Database,
@@ -11,6 +13,11 @@ import {
   ShieldCheck,
   Store,
   Loader2,
+  ArrowRight,
+  LayoutDashboard,
+  LogIn,
+  UserCheck,
+  ExternalLink,
 } from "lucide-react";
 
 type ConnectionStatus = {
@@ -19,6 +26,54 @@ type ConnectionStatus = {
   message: string;
   details?: string;
 };
+
+type UserSessionSummary = {
+  isLoggedIn: boolean;
+  email?: string;
+  businessName?: string;
+  businessSlug?: string;
+};
+
+async function getUserSessionSummary(): Promise<UserSessionSummary> {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+
+  if (
+    !url ||
+    !anonKey ||
+    url === "buraya_supabase_project_url_yapistirin" ||
+    anonKey === "buraya_supabase_anon_public_key_yapistirin" ||
+    !url.startsWith("http")
+  ) {
+    return { isLoggedIn: false };
+  }
+
+  try {
+    const supabase = await createClient();
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+
+    if (!user) {
+      return { isLoggedIn: false };
+    }
+
+    const { data: business } = await supabase
+      .from("businesses")
+      .select("business_name, slug")
+      .eq("user_id", user.id)
+      .maybeSingle();
+
+    return {
+      isLoggedIn: true,
+      email: user.email,
+      businessName: business?.business_name,
+      businessSlug: business?.slug,
+    };
+  } catch {
+    return { isLoggedIn: false };
+  }
+}
 
 async function checkSupabaseStatus(): Promise<ConnectionStatus> {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -46,7 +101,6 @@ async function checkSupabaseStatus(): Promise<ConnectionStatus> {
       .select("id", { count: "exact", head: true });
 
     if (error) {
-      // Tablo henüz oluşturulmamışsa (PostgreSQL 42P01 veya PostgREST PGRST205 kodu)
       if (
         error.code === "42P01" ||
         error.code === "PGRST205" ||
@@ -75,7 +129,7 @@ async function checkSupabaseStatus(): Promise<ConnectionStatus> {
       state: "connected_ready",
       title: "Supabase Bağlantısı ve Tablolar Hazır!",
       message:
-        "Veritabanı bağlantısı aktif, businesses tablosu ve güvenlik politikaları (RLS) sorunsuz çalışıyor. Aşama 2'ye geçmeye hazırsınız.",
+        "Veritabanı bağlantısı aktif, businesses tablosu ve güvenlik politikaları (RLS) sorunsuz çalışıyor.",
     };
   } catch (err) {
     const errorMessage =
@@ -88,6 +142,111 @@ async function checkSupabaseStatus(): Promise<ConnectionStatus> {
       details: errorMessage,
     };
   }
+}
+
+async function HeaderAuthActions() {
+  const session = await getUserSessionSummary();
+
+  if (session.isLoggedIn) {
+    return (
+      <div className="flex items-center gap-2.5">
+        <span className="hidden md:inline-flex items-center gap-1.5 text-xs font-medium text-emerald-800 bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-xl">
+          <UserCheck className="w-3.5 h-3.5 text-emerald-600" />
+          <span>{session.businessName ?? session.email}</span>
+        </span>
+        <Link
+          href="/dashboard"
+          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-xs sm:text-sm font-semibold shadow-sm shadow-orange-600/20 transition-all"
+        >
+          <LayoutDashboard className="w-4 h-4" />
+          <span>Yönetim Paneli</span>
+        </Link>
+        <LogoutButton />
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex items-center gap-2.5">
+      <Link
+        href="/login"
+        className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-700 hover:text-orange-600 hover:bg-orange-50/60 transition-all"
+      >
+        <LogIn className="w-4 h-4" />
+        <span>Giriş Yap</span>
+      </Link>
+      <Link
+        href="/login?tab=register"
+        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-xs sm:text-sm font-semibold shadow-sm shadow-orange-600/20 transition-all"
+      >
+        <span>Ücretsiz Kayıt Ol</span>
+        <ArrowRight className="w-4 h-4" />
+      </Link>
+    </div>
+  );
+}
+
+async function HeroActionButtons() {
+  const session = await getUserSessionSummary();
+
+  if (session.isLoggedIn) {
+    return (
+      <div className="space-y-3 pt-2">
+        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-medium">
+          <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+          <span>
+            <strong>{session.email}</strong> olarak giriş yaptınız
+            {session.businessName ? ` (${session.businessName})` : ""}
+          </span>
+        </div>
+
+        <div className="flex flex-col sm:flex-row items-center justify-center gap-3.5">
+          <Link
+            href="/dashboard"
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-2xl bg-orange-600 hover:bg-orange-700 text-white font-bold text-sm shadow-md shadow-orange-600/25 transition-all"
+          >
+            <LayoutDashboard className="w-4 h-4" />
+            <span>
+              {session.businessName
+                ? `${session.businessName} Yönetim Paneline Git`
+                : "İşletme Kurulumuna Devam Et"}
+            </span>
+            <ArrowRight className="w-4 h-4" />
+          </Link>
+
+          {session.businessSlug && (
+            <Link
+              href={`/m/${session.businessSlug}`}
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-2xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-800 font-semibold text-sm shadow-xs transition-all"
+            >
+              <span>Canlı Menüm (/m/{session.businessSlug})</span>
+              <ExternalLink className="w-4 h-4 text-orange-600" />
+            </Link>
+          )}
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex flex-col sm:flex-row items-center justify-center gap-3.5 pt-2">
+      <Link
+        href="/login?tab=register"
+        className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-2xl bg-orange-600 hover:bg-orange-700 text-white font-bold text-sm shadow-md shadow-orange-600/25 transition-all"
+      >
+        <span>Hemen Başla (Ücretsiz Menü Kur)</span>
+        <ArrowRight className="w-4 h-4" />
+      </Link>
+
+      <Link
+        href="/login"
+        className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-2xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-800 font-semibold text-sm shadow-xs transition-all"
+      >
+        <LogIn className="w-4 h-4 text-orange-600" />
+        <span>Hesabım Var / Giriş Yap</span>
+      </Link>
+    </div>
+  );
 }
 
 async function SupabaseStatusCard() {
@@ -239,22 +398,26 @@ export default function HomePage() {
               <span className="font-bold text-xl tracking-tight text-slate-900">
                 menu<span className="text-orange-600">GT</span>
               </span>
-              <span className="ml-2 text-xs font-medium px-2 py-0.5 rounded-full bg-orange-100 text-orange-700">
-                Aşama 1: Temel Kurulum
+              <span className="hidden sm:inline-block ml-2 text-xs font-medium px-2 py-0.5 rounded-full bg-orange-100 text-orange-700">
+                Dijital QR Menü
               </span>
             </div>
           </div>
 
-          <div className="flex items-center gap-2 text-xs font-medium text-slate-500">
-            <span className="hidden sm:inline">Next.js App Router + Supabase</span>
-          </div>
+          <Suspense
+            fallback={
+              <div className="h-9 w-36 rounded-xl bg-slate-100 animate-pulse" />
+            }
+          >
+            <HeaderAuthActions />
+          </Suspense>
         </div>
       </header>
 
       {/* Ana İçerik */}
       <section className="max-w-4xl mx-auto px-4 sm:px-6 py-12 sm:py-16 w-full space-y-10">
-        {/* Karşılama Başlığı */}
-        <div className="text-center space-y-4">
+        {/* Karşılama Başlığı ve CTA Butonları */}
+        <div className="text-center space-y-5">
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-orange-100/80 text-orange-800 text-xs font-semibold">
             <Sparkles className="w-3.5 h-3.5 text-orange-600" />
             Esnaf Dostu Yeni Nesil QR Menü Altyapısı
@@ -270,6 +433,15 @@ export default function HomePage() {
             ihtiyaç duymadan dakikalar içinde mobil uyumlu dijital menü ve
             baskıya hazır QR masa kartı oluşturma platformu.
           </p>
+
+          {/* Orta Alan Oturum Duyarlı Butonlar */}
+          <Suspense
+            fallback={
+              <div className="h-12 w-64 mx-auto rounded-2xl bg-slate-100 animate-pulse" />
+            }
+          >
+            <HeroActionButtons />
+          </Suspense>
         </div>
 
         {/* Supabase Bağlantı Durumu Kartı (Suspense ile çalışma zamanında akar) */}
