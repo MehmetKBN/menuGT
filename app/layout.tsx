@@ -13,9 +13,29 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "menuGT - Hızlı Dijital Menü ve Katalog Oluşturucu",
+  title: {
+    default: "menuGT | Kafe ve Restoranlar İçin Hızlı QR Menü Oluşturucu",
+    template: "%s | menuGT",
+  },
   description:
-    "Yerel işletmeler (kafe, restoran, lokanta, pub) için dakikalar içinde mobil uyumlu QR menü oluşturma platformu.",
+    "Kafe, restoran, lokanta ve pub işletmeleri için teknik bilgi gerektirmeyen, dakikalar içinde kurulan mobil uyumlu dijital QR menü ve baskıya hazır masa kartı platformu.",
+  keywords: [
+    "dijital menü",
+    "qr menü",
+    "kafe qr menü",
+    "restoran menü oluşturucu",
+    "ücretsiz qr menü",
+    "masa kartı qr",
+    "menuGT",
+  ],
+  openGraph: {
+    title: "menuGT | Kafe ve Restoranlar İçin Hızlı QR Menü Oluşturucu",
+    description:
+      "Dakikalar içinde işletmenizin dijital QR menüsünü oluşturun, baskıya hazır masa kartınızı hemen indirin.",
+    type: "website",
+    locale: "tr_TR",
+    siteName: "menuGT",
+  },
 };
 
 export default function RootLayout({
@@ -26,7 +46,7 @@ export default function RootLayout({
   return (
     <html
       lang="tr"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased scroll-smooth`}
     >
       <body className="min-h-full flex flex-col bg-slate-50 text-slate-900">
         {children}
