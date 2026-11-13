@@ -1,7 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { useRouter } from "next/navigation";
+import { useState, useEffect, useMemo } from "react";
 import { createClient } from "@/utils/supabase/client";
 import { generateSlug, generateSlugCandidates } from "@/utils/slugify";
 import {
@@ -68,8 +67,7 @@ export default function OnboardingWizard({
   userId: string;
   userEmail?: string;
 }) {
-  const router = useRouter();
-  const supabase = createClient();
+  const supabase = useMemo(() => createClient(), []);
 
   const [businessName, setBusinessName] = useState("");
   const [slug, setSlug] = useState("");

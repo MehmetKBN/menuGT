@@ -53,6 +53,9 @@ export default function QrCodeTab({
   const [showWifiOnCard, setShowWifiOnCard] = useState(hasWifi);
   const [downloadingCard, setDownloadingCard] = useState(false);
   const [errorNotice, setErrorNotice] = useState<string | null>(null);
+  const [safeLogoSrc, setSafeLogoSrc] = useState<string | null>(
+    business.logo_url
+  );
 
   // Dinamik Orantılı Ölçekleme (Scale) State ve Referansları
   const [scale, setScale] = useState<number>(1);
@@ -66,6 +69,43 @@ export default function QrCodeTab({
       setOrigin(window.location.origin);
     }
   }, []);
+
+  // Masa kartı PNG indirilirken tarayıcı önbelleği kaynaklı CORS / Tainted Canvas
+  // hatasını %100 önlemek için logoyu Base64 Data URL'ye (veya cache-busted URL'ye) dönüştür
+  useEffect(() => {
+    if (!business.logo_url) {
+      setSafeLogoSrc(null);
+      return;
+    }
+
+    let isCancelled = false;
+    const separator = business.logo_url.includes("?") ? "&" : "?";
+    const cacheBustedUrl = `${business.logo_url}${separator}cors=${Date.now()}`;
+
+    fetch(cacheBustedUrl, { mode: "cors", cache: "no-store" })
+      .then((res) => {
+        if (!res.ok) throw new Error("Logo fetch failed");
+        return res.blob();
+      })
+      .then((blob) => {
+        const reader = new FileReader();
+        reader.onloadend = () => {
+          if (!isCancelled && typeof reader.result === "string") {
+            setSafeLogoSrc(reader.result);
+          }
+        };
+        reader.readAsDataURL(blob);
+      })
+      .catch(() => {
+        if (!isCancelled) {
+          setSafeLogoSrc(cacheBustedUrl);
+        }
+      });
+
+    return () => {
+      isCancelled = true;
+    };
+  }, [business.logo_url]);
 
   // Ekran veya kapsayıcı daraldığında kartı bir görsel gibi orantılı küçült (ResizeObserver)
   useEffect(() => {
@@ -696,11 +736,11 @@ export default function QrCodeTab({
                       <div className="relative z-10 h-full px-9 pt-10 pb-6 flex flex-col items-center justify-between text-center">
                         {/* ÜST GRUP: Logo ve Tipografik İşletme Adı */}
                         <div className="flex flex-col items-center space-y-2.5 max-w-[330px]">
-                          {business.logo_url ? (
+                          {safeLogoSrc ? (
                             <div className="w-16 h-16 rounded-2xl overflow-hidden bg-white shadow-sm border border-stone-200/80 flex items-center justify-center shrink-0">
                               {/* eslint-disable-next-line @next/next/no-img-element */}
                               <img
-                                src={business.logo_url}
+                                src={safeLogoSrc}
                                 alt={business.business_name}
                                 crossOrigin="anonymous"
                                 className="w-full h-full object-cover"
@@ -781,11 +821,11 @@ export default function QrCodeTab({
                       <div className="relative z-10 h-full px-9 pt-10 pb-6 flex flex-col items-center justify-between text-center">
                         {/* ÜST GRUP */}
                         <div className="flex flex-col items-center space-y-2.5 max-w-[330px]">
-                          {business.logo_url ? (
+                          {safeLogoSrc ? (
                             <div className="w-16 h-16 rounded-2xl overflow-hidden bg-zinc-900 shadow-md border border-white/15 flex items-center justify-center shrink-0">
                               {/* eslint-disable-next-line @next/next/no-img-element */}
                               <img
-                                src={business.logo_url}
+                                src={safeLogoSrc}
                                 alt={business.business_name}
                                 crossOrigin="anonymous"
                                 className="w-full h-full object-cover"
@@ -868,11 +908,11 @@ export default function QrCodeTab({
                         />
 
                         <div className="relative z-10 flex flex-col items-center space-y-2 max-w-[340px]">
-                          {business.logo_url ? (
+                          {safeLogoSrc ? (
                             <div className="w-15 h-15 rounded-2xl overflow-hidden bg-white shadow-md border-2 border-white/80 flex items-center justify-center shrink-0">
                               {/* eslint-disable-next-line @next/next/no-img-element */}
                               <img
-                                src={business.logo_url}
+                                src={safeLogoSrc}
                                 alt={business.business_name}
                                 crossOrigin="anonymous"
                                 className="w-full h-full object-cover"

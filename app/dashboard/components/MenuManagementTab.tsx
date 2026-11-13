@@ -2,7 +2,11 @@
 
 import { useState, useRef } from "react";
 import { createClient } from "@/utils/supabase/client";
-import { compressAndUploadImage } from "@/utils/imageCompression";
+import {
+  compressImageToWebP,
+  uploadCompressedFile,
+  deleteStorageImages,
+} from "@/utils/imageCompression";
 import {
   Business,
   Category,
@@ -64,6 +68,7 @@ export default function MenuManagementTab({
   const [deletingCategoryId, setDeletingCategoryId] = useState<string | null>(
     null
   );
+  const [movingCategory, setMovingCategory] = useState(false);
 
   // Ürün Modal state'leri
   const [isProductModalOpen, setIsProductModalOpen] = useState(false);
@@ -73,13 +78,28 @@ export default function MenuManagementTab({
   const [productDescription, setProductDescription] = useState("");
   const [productPrice, setProductPrice] = useState("");
   const [productImageUrl, setProductImageUrl] = useState<string | null>(null);
+  const [pendingProductFile, setPendingProductFile] = useState<File | null>(
+    null
+  );
   const [productAvailable, setProductAvailable] = useState(true);
   const [productSaving, setProductSaving] = useState(false);
 
-  // Görsel yükleme state'leri
+  // Görsel sıkıştırma state'leri
   const [imageUploading, setImageUploading] = useState(false);
   const [compressionInfo, setCompressionInfo] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+
+  const revokeBlobUrlIfNeeded = (url: string | null) => {
+    if (url && url.startsWith("blob:")) {
+      URL.revokeObjectURL(url);
+    }
+  };
+
+  const closeProductModal = () => {
+    revokeBlobUrlIfNeeded(productImageUrl);
+    setPendingProductFile(null);
+    setIsProductModalOpen(false);
+  };
 
   // Hızlı ürün işlemleri state'leri
   const [togglingProductId, setTogglingProductId] = useState<string | null>(
@@ -184,9 +204,11 @@ export default function MenuManagementTab({
   };
 
   const handleMoveCategory = async (index: number, direction: "up" | "down") => {
+    if (movingCategory) return;
     const targetIndex = direction === "up" ? index - 1 : index + 1;
     if (targetIndex < 0 || targetIndex >= categories.length) return;
 
+    const previousCategories = [...categories];
     const reordered = [...categories];
     const temp = reordered[index];
     reordered[index] = reordered[targetIndex];
@@ -198,30 +220,50 @@ export default function MenuManagementTab({
       sort_order: idx,
     }));
 
+    setMovingCategory(true);
     syncState(normalized, products);
 
     // Değişen iki kategoriyi veritabanında güncelle
     const first = normalized[index];
     const second = normalized[targetIndex];
 
-    await Promise.all([
-      supabase
-        .from("categories")
-        .update({ sort_order: first.sort_order })
-        .eq("id", first.id)
-        .eq("business_id", business.id),
-      supabase
-        .from("categories")
-        .update({ sort_order: second.sort_order })
-        .eq("id", second.id)
-        .eq("business_id", business.id),
-    ]);
+    try {
+      const [resFirst, resSecond] = await Promise.all([
+        supabase
+          .from("categories")
+          .update({ sort_order: first.sort_order })
+          .eq("id", first.id)
+          .eq("business_id", business.id),
+        supabase
+          .from("categories")
+          .update({ sort_order: second.sort_order })
+          .eq("id", second.id)
+          .eq("business_id", business.id),
+      ]);
+
+      if (resFirst.error || resSecond.error) {
+        syncState(previousCategories, products);
+        showNotice(
+          "error",
+          "Kategori sıralaması kaydedilemedi. Lütfen tekrar deneyin."
+        );
+      }
+    } catch {
+      syncState(previousCategories, products);
+      showNotice(
+        "error",
+        "Bağlantı hatası nedeniyle kategori sıralaması güncellenemedi."
+      );
+    } finally {
+      setMovingCategory(false);
+    }
   };
 
   const handleDeleteCategory = async (category: Category) => {
-    const productCountInCat = products.filter(
+    const productsInCategory = products.filter(
       (p) => p.category_id === category.id
-    ).length;
+    );
+    const productCountInCat = productsInCategory.length;
 
     const confirmMessage =
       productCountInCat > 0
@@ -244,6 +286,10 @@ export default function MenuManagementTab({
       showNotice("error", `Kategori silinemedi: ${error.message}`);
       return;
     }
+
+    // Kategori içindeki ürünlerin görsellerini Storage'dan temizle (Yetim dosya önleme)
+    const imageUrlsToRemove = productsInCategory.map((p) => p.image_url);
+    await deleteStorageImages(imageUrlsToRemove);
 
     const updatedCategories = categories.filter((c) => c.id !== category.id);
     const updatedProducts = products.filter(
@@ -278,6 +324,7 @@ export default function MenuManagementTab({
       return;
     }
 
+    revokeBlobUrlIfNeeded(productImageUrl);
     setEditingProduct(null);
     setProductCategoryId(
       selectedCategoryId !== "all" ? selectedCategoryId : categories[0].id
@@ -286,18 +333,21 @@ export default function MenuManagementTab({
     setProductDescription("");
     setProductPrice("");
     setProductImageUrl(null);
+    setPendingProductFile(null);
     setProductAvailable(true);
     setCompressionInfo(null);
     setIsProductModalOpen(true);
   };
 
   const openEditProductModal = (product: Product) => {
+    revokeBlobUrlIfNeeded(productImageUrl);
     setEditingProduct(product);
     setProductCategoryId(product.category_id);
     setProductName(product.name);
     setProductDescription(product.description ?? "");
     setProductPrice(String(product.price));
     setProductImageUrl(product.image_url);
+    setPendingProductFile(null);
     setProductAvailable(product.is_available);
     setCompressionInfo(null);
     setIsProductModalOpen(true);
@@ -313,18 +363,20 @@ export default function MenuManagementTab({
     setCompressionInfo(null);
 
     try {
-      const result = await compressAndUploadImage(
-        file,
-        business.id,
-        "products"
-      );
-      setProductImageUrl(result.publicUrl);
+      // Sadece tarayıcıda WebP formatına sıkıştır ve yerel önizleme oluştur.
+      // Supabase Storage'a yükleme işlemi SADECE "Kaydet" butonuna basıldığında yapılır.
+      const result = await compressImageToWebP(file);
+      revokeBlobUrlIfNeeded(productImageUrl);
+      const localPreviewUrl = URL.createObjectURL(result.file);
+
+      setPendingProductFile(result.file);
+      setProductImageUrl(localPreviewUrl);
       setCompressionInfo(
-        `Fotoğraf WebP formatına dönüştürüldü (${result.originalSizeKB} KB → ${result.compressedSizeKB} KB)`
+        `Fotoğraf WebP formatına hazırlandı (${result.originalSizeKB} KB → ${result.compressedSizeKB} KB)`
       );
     } catch (err) {
       const msg =
-        err instanceof Error ? err.message : "Görsel yüklenirken hata oluştu.";
+        err instanceof Error ? err.message : "Görsel işlenirken hata oluştu.";
       showNotice("error", msg);
     } finally {
       setImageUploading(false);
@@ -348,8 +400,11 @@ export default function MenuManagementTab({
       showNotice("error", "Lütfen bir kategori seçin.");
       return;
     }
-    if (isNaN(parsedPrice) || parsedPrice < 0) {
-      showNotice("error", "Lütfen geçerli bir ürün fiyatı girin.");
+    if (isNaN(parsedPrice) || parsedPrice < 0 || parsedPrice > 9999999) {
+      showNotice(
+        "error",
+        "Lütfen 0 ile 9.999.999 arasında geçerli bir ürün fiyatı girin."
+      );
       return;
     }
 
@@ -363,7 +418,28 @@ export default function MenuManagementTab({
 
     setProductSaving(true);
 
+    let finalImageUrl = productImageUrl;
+
+    try {
+      // Eğer kullanıcı yeni bir fotoğraf seçtiyse şimdi Storage'a yükle
+      if (pendingProductFile) {
+        finalImageUrl = await uploadCompressedFile(
+          pendingProductFile,
+          business.id,
+          "products"
+        );
+      }
+    } catch (err) {
+      setProductSaving(false);
+      const msg =
+        err instanceof Error ? err.message : "Ürün fotoğrafı yüklenemedi.";
+      showNotice("error", msg);
+      return;
+    }
+
     if (editingProduct) {
+      const previousImageUrl = editingProduct.image_url;
+
       // Ürün Güncelleme
       const { data, error } = await supabase
         .from("products")
@@ -372,7 +448,7 @@ export default function MenuManagementTab({
           name: trimmedName,
           description: productDescription.trim() || null,
           price: parsedPrice,
-          image_url: productImageUrl,
+          image_url: finalImageUrl,
           is_available: productAvailable,
         })
         .eq("id", editingProduct.id)
@@ -383,9 +459,21 @@ export default function MenuManagementTab({
       setProductSaving(false);
 
       if (error || !data) {
+        // Veritabanı güncellenemezse az önce yüklenen yeni görseli geri sil
+        if (pendingProductFile && finalImageUrl) {
+          await deleteStorageImages([finalImageUrl]);
+        }
         showNotice("error", `Ürün güncellenemedi: ${error?.message}`);
         return;
       }
+
+      // Eski görsel değiştirildiyse veya kaldırıldıysa eski dosyayı Storage'dan sil
+      if (previousImageUrl && previousImageUrl !== finalImageUrl) {
+        await deleteStorageImages([previousImageUrl]);
+      }
+
+      revokeBlobUrlIfNeeded(productImageUrl);
+      setPendingProductFile(null);
 
       const updatedProducts = products.map((p) =>
         p.id === editingProduct.id ? (data as Product) : p
@@ -411,7 +499,7 @@ export default function MenuManagementTab({
           name: trimmedName,
           description: productDescription.trim() || null,
           price: parsedPrice,
-          image_url: productImageUrl,
+          image_url: finalImageUrl,
           is_available: productAvailable,
           sort_order: nextSortOrder,
         })
@@ -421,9 +509,16 @@ export default function MenuManagementTab({
       setProductSaving(false);
 
       if (error || !data) {
+        // Veritabanı kaydı başarısız olursa az önce yüklenen görseli temizle
+        if (pendingProductFile && finalImageUrl) {
+          await deleteStorageImages([finalImageUrl]);
+        }
         showNotice("error", `Ürün eklenemedi: ${error?.message}`);
         return;
       }
+
+      revokeBlobUrlIfNeeded(productImageUrl);
+      setPendingProductFile(null);
 
       const updatedProducts = [...products, data as Product];
       syncState(categories, updatedProducts);
@@ -459,8 +554,8 @@ export default function MenuManagementTab({
   // Kart Üzerinde Hızlı Fiyat Güncelleme
   const handleSaveQuickPrice = async (product: Product) => {
     const parsed = parseFloat(quickPriceValue.replace(",", "."));
-    if (isNaN(parsed) || parsed < 0) {
-      showNotice("error", "Geçerli bir fiyat girin.");
+    if (isNaN(parsed) || parsed < 0 || parsed > 9999999) {
+      showNotice("error", "Lütfen 0 ile 9.999.999 arasında geçerli bir fiyat girin.");
       return;
     }
 
@@ -505,6 +600,11 @@ export default function MenuManagementTab({
     if (error) {
       showNotice("error", `Ürün silinemedi: ${error.message}`);
       return;
+    }
+
+    // Ürünün görselini Supabase Storage'dan temizle
+    if (product.image_url) {
+      await deleteStorageImages([product.image_url]);
     }
 
     const updatedProducts = products.filter((p) => p.id !== product.id);
@@ -783,7 +883,7 @@ export default function MenuManagementTab({
                         <div className="flex items-center gap-0.5 shrink-0">
                           <button
                             type="button"
-                            disabled={idx === 0}
+                            disabled={idx === 0 || movingCategory}
                             onClick={() => handleMoveCategory(idx, "up")}
                             className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 disabled:opacity-30 cursor-pointer disabled:cursor-not-allowed"
                             title="Yukarı Taşı"
@@ -792,7 +892,9 @@ export default function MenuManagementTab({
                           </button>
                           <button
                             type="button"
-                            disabled={idx === categories.length - 1}
+                            disabled={
+                              idx === categories.length - 1 || movingCategory
+                            }
                             onClick={() => handleMoveCategory(idx, "down")}
                             className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 disabled:opacity-30 cursor-pointer disabled:cursor-not-allowed"
                             title="Aşağı Taşı"
@@ -933,6 +1035,7 @@ export default function MenuManagementTab({
                                 type="number"
                                 step="0.01"
                                 min="0"
+                                max="9999999"
                                 value={quickPriceValue}
                                 onChange={(e) =>
                                   setQuickPriceValue(e.target.value)
@@ -1060,7 +1163,7 @@ export default function MenuManagementTab({
               </div>
               <button
                 type="button"
-                onClick={() => setIsProductModalOpen(false)}
+                onClick={closeProductModal}
                 className="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 cursor-pointer"
               >
                 <X className="w-5 h-5" />
@@ -1113,6 +1216,7 @@ export default function MenuManagementTab({
                     type="number"
                     required
                     min="0"
+                    max="9999999"
                     step="0.01"
                     value={productPrice}
                     onChange={(e) => setProductPrice(e.target.value)}
@@ -1193,6 +1297,8 @@ export default function MenuManagementTab({
                         <button
                           type="button"
                           onClick={() => {
+                            revokeBlobUrlIfNeeded(productImageUrl);
+                            setPendingProductFile(null);
                             setProductImageUrl(null);
                             setCompressionInfo(null);
                           }}
@@ -1247,7 +1353,7 @@ export default function MenuManagementTab({
               <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-slate-100">
                 <button
                   type="button"
-                  onClick={() => setIsProductModalOpen(false)}
+                  onClick={closeProductModal}
                   className="px-4 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
                 >
                   Vazgeç

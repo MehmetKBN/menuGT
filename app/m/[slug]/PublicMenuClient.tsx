@@ -14,7 +14,6 @@ import {
   QrCode,
   UtensilsCrossed,
   ZoomIn,
-  Sparkles,
 } from "lucide-react";
 
 interface PublicMenuClientProps {

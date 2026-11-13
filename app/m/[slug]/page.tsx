@@ -1,4 +1,4 @@
-import { Suspense } from "react";
+import { Suspense, cache } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { createClient } from "@/utils/supabase/server";
@@ -10,18 +10,26 @@ type PageProps = {
   params: Promise<{ slug: string }>;
 };
 
+const getBusinessBySlug = cache(
+  async (slug: string): Promise<Business | null> => {
+    const supabase = await createClient();
+    const { data: business } = await supabase
+      .from("businesses")
+      .select("*")
+      .eq("slug", slug)
+      .maybeSingle();
+
+    return (business as Business | null) ?? null;
+  }
+);
+
 export async function generateMetadata({
   params,
 }: PageProps): Promise<Metadata> {
   const { slug } = await params;
 
   try {
-    const supabase = await createClient();
-    const { data: business } = await supabase
-      .from("businesses")
-      .select("business_name")
-      .eq("slug", slug)
-      .maybeSingle();
+    const business = await getBusinessBySlug(slug);
 
     if (!business) {
       return {
@@ -47,13 +55,7 @@ async function PublicMenuContent({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const supabase = await createClient();
-
-  const { data: business } = await supabase
-    .from("businesses")
-    .select("*")
-    .eq("slug", slug)
-    .maybeSingle();
+  const business = await getBusinessBySlug(slug);
 
   // İşletme bulunamadıysa şık 404 ekranı göster
   if (!business) {
@@ -93,6 +95,7 @@ async function PublicMenuContent({
   }
 
   // Kategorileri ve ürünleri sort_order sırasına göre çek
+  const supabase = await createClient();
   const [{ data: categories }, { data: products }] = await Promise.all([
     supabase
       .from("categories")

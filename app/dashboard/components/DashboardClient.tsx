@@ -86,6 +86,7 @@ export default function DashboardClient({
                 <img
                   src={business.logo_url}
                   alt={business.business_name}
+                  crossOrigin="anonymous"
                   className="w-6 h-6 sm:w-7 sm:h-7 rounded-lg object-cover border border-slate-200 shrink-0"
                 />
               ) : (

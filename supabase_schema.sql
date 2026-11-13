@@ -1,6 +1,6 @@
 -- ============================================================================
 -- menuGT - Yerel İşletmeler İçin Hızlı Menü / Katalog Oluşturucu
--- Aşama 1: Veritabanı Şeması, İndeksler, RLS Politikaları ve Storage Kurulumu
+-- Veritabanı Şeması, İndeksler, Kota Trigger'ları, RLS Politikaları ve Storage
 -- ============================================================================
 
 -- UUID üretimi için gerekli eklenti
@@ -15,7 +15,7 @@ CREATE TABLE IF NOT EXISTS public.businesses (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     user_id UUID NOT NULL UNIQUE REFERENCES auth.users(id) ON DELETE CASCADE,
     business_name TEXT NOT NULL,
-    slug TEXT NOT NULL UNIQUE,
+    slug TEXT NOT NULL UNIQUE CONSTRAINT businesses_slug_format_check CHECK (slug ~ '^[a-z0-9-]+$' AND char_length(slug) >= 2 AND char_length(slug) <= 60),
     logo_url TEXT,
     template_id TEXT NOT NULL DEFAULT 'minimal' CHECK (template_id IN ('minimal', 'visual_grid', 'dark_pub')),
     theme_color TEXT NOT NULL DEFAULT '#EA580C',
@@ -62,7 +62,92 @@ CREATE INDEX IF NOT EXISTS idx_products_category_id ON public.products(category_
 CREATE INDEX IF NOT EXISTS idx_products_sort_order ON public.products(category_id, sort_order);
 
 -- ============================================================================
--- 2. ROW LEVEL SECURITY (RLS) GÜVENLİK POLİTİKALARI
+-- 2. VERİTABANI SEVİYESİ KOTA VE GÜVENLİK TRIGGER'LARI
+-- ============================================================================
+
+-- 2.1. Değiştirilemez İşletme Alanları Koruması (slug, plan_tier, user_id)
+CREATE OR REPLACE FUNCTION public.protect_business_immutable_fields()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
+AS $$
+BEGIN
+    IF auth.uid() IS NOT NULL THEN
+        NEW.user_id := OLD.user_id;
+        NEW.slug := OLD.slug;
+        NEW.plan_tier := OLD.plan_tier;
+    END IF;
+    RETURN NEW;
+END;
+$$;
+
+DROP TRIGGER IF EXISTS trg_protect_business_immutable_fields ON public.businesses;
+CREATE TRIGGER trg_protect_business_immutable_fields
+    BEFORE UPDATE ON public.businesses
+    FOR EACH ROW
+    EXECUTE FUNCTION public.protect_business_immutable_fields();
+
+-- 2.2. Maksimum 15 Kategori Kotası Trigger'ı
+CREATE OR REPLACE FUNCTION public.enforce_category_quota()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
+AS $$
+DECLARE
+    current_count INTEGER;
+BEGIN
+    SELECT COUNT(*) INTO current_count
+    FROM public.categories
+    WHERE business_id = NEW.business_id;
+
+    IF current_count >= 15 THEN
+        RAISE EXCEPTION 'Maksimum kategori sınırına (15 kategori) ulaştınız.'
+            USING ERRCODE = 'P0001';
+    END IF;
+
+    RETURN NEW;
+END;
+$$;
+
+DROP TRIGGER IF EXISTS trg_enforce_category_quota ON public.categories;
+CREATE TRIGGER trg_enforce_category_quota
+    BEFORE INSERT ON public.categories
+    FOR EACH ROW
+    EXECUTE FUNCTION public.enforce_category_quota();
+
+-- 2.3. Maksimum 100 Ürün Kotası Trigger'ı
+CREATE OR REPLACE FUNCTION public.enforce_product_quota()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
+AS $$
+DECLARE
+    current_count INTEGER;
+BEGIN
+    SELECT COUNT(*) INTO current_count
+    FROM public.products
+    WHERE business_id = NEW.business_id;
+
+    IF current_count >= 100 THEN
+        RAISE EXCEPTION 'Maksimum ürün sınırına (100 ürün) ulaştınız.'
+            USING ERRCODE = 'P0001';
+    END IF;
+
+    RETURN NEW;
+END;
+$$;
+
+DROP TRIGGER IF EXISTS trg_enforce_product_quota ON public.products;
+CREATE TRIGGER trg_enforce_product_quota
+    BEFORE INSERT ON public.products
+    FOR EACH ROW
+    EXECUTE FUNCTION public.enforce_product_quota();
+
+-- ============================================================================
+-- 3. ROW LEVEL SECURITY (RLS) GÜVENLİK POLİTİKALARI
 -- ============================================================================
 
 -- Tablolarda RLS'i aktif et
@@ -71,7 +156,7 @@ ALTER TABLE public.categories ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.products ENABLE ROW LEVEL SECURITY;
 
 -- ----------------------------------------------------------------------------
--- 2.1. businesses Tablosu Politikaları
+-- 3.1. businesses Tablosu Politikaları
 -- ----------------------------------------------------------------------------
 
 -- Herkes (anonim müşteriler dahil) işletme bilgilerini okuyabilir
@@ -107,7 +192,7 @@ CREATE POLICY "Kullanicilar kendi isletmelerini silebilir"
     USING (auth.uid() = user_id);
 
 -- ----------------------------------------------------------------------------
--- 2.2. categories Tablosu Politikaları
+-- 3.2. categories Tablosu Politikaları
 -- ----------------------------------------------------------------------------
 
 -- Herkes kategorileri okuyabilir
@@ -167,7 +252,7 @@ CREATE POLICY "Isletme sahibi kategoriyi silebilir"
     );
 
 -- ----------------------------------------------------------------------------
--- 2.3. products Tablosu Politikaları
+-- 3.3. products Tablosu Politikaları
 -- ----------------------------------------------------------------------------
 
 -- Herkes ürünleri okuyabilir
@@ -177,7 +262,7 @@ CREATE POLICY "Herkes urunleri gorebilir"
     FOR SELECT
     USING (true);
 
--- Sadece ilgili işletmenin sahibi ürün ekleyebilir
+-- Sadece ilgili işletmenin sahibi, kendi işletmesine ait bir kategoriye ürün ekleyebilir
 DROP POLICY IF EXISTS "Isletme sahibi urun ekleyebilir" ON public.products;
 CREATE POLICY "Isletme sahibi urun ekleyebilir"
     ON public.products
@@ -188,6 +273,11 @@ CREATE POLICY "Isletme sahibi urun ekleyebilir"
             SELECT 1 FROM public.businesses b
             WHERE b.id = products.business_id
               AND b.user_id = auth.uid()
+        )
+        AND EXISTS (
+            SELECT 1 FROM public.categories c
+            WHERE c.id = products.category_id
+              AND c.business_id = products.business_id
         )
     );
 
@@ -210,6 +300,11 @@ CREATE POLICY "Isletme sahibi urunu guncelleyebilir"
             WHERE b.id = products.business_id
               AND b.user_id = auth.uid()
         )
+        AND EXISTS (
+            SELECT 1 FROM public.categories c
+            WHERE c.id = products.category_id
+              AND c.business_id = products.business_id
+        )
     );
 
 -- Sadece ilgili işletmenin sahibi ürünü silebilir
@@ -227,7 +322,7 @@ CREATE POLICY "Isletme sahibi urunu silebilir"
     );
 
 -- ============================================================================
--- 3. SUPABASE STORAGE (menu-images BUCKET VE YETKİLERİ)
+-- 4. SUPABASE STORAGE (menu-images BUCKET VE YETKİLERİ)
 -- ============================================================================
 
 -- 'menu-images' adında herkese açık (public) bucket oluştur
@@ -252,28 +347,65 @@ CREATE POLICY "Herkes menu gorsellerini gorebilir"
     FOR SELECT
     USING (bucket_id = 'menu-images');
 
--- 2) Giriş yapmış kullanıcılar 'menu-images' klasörüne görsel yükleyebilir
+-- 2) Giriş yapmış kullanıcılar sadece kendi işletme klasörlerine ({business_id}/...) görsel yükleyebilir
 DROP POLICY IF EXISTS "Giris yapmis kullanicilar gorsel yukleyebilir" ON storage.objects;
 CREATE POLICY "Giris yapmis kullanicilar gorsel yukleyebilir"
     ON storage.objects
     FOR INSERT
     TO authenticated
-    WITH CHECK (bucket_id = 'menu-images' AND auth.uid() IS NOT NULL);
+    WITH CHECK (
+        bucket_id = 'menu-images'
+        AND auth.uid() IS NOT NULL
+        AND EXISTS (
+            SELECT 1 FROM public.businesses b
+            WHERE b.id::text = (storage.foldername(name))[1]
+              AND b.user_id = auth.uid()
+        )
+    );
 
--- 3) Giriş yapmış kullanıcılar kendi yükledikleri görselleri güncelleyebilir
+-- 3) Giriş yapmış kullanıcılar kendi işletme görsellerini güncelleyebilir
 DROP POLICY IF EXISTS "Kullanicilar kendi gorsellerini guncelleyebilir" ON storage.objects;
 CREATE POLICY "Kullanicilar kendi gorsellerini guncelleyebilir"
     ON storage.objects
     FOR UPDATE
     TO authenticated
-    USING (bucket_id = 'menu-images' AND auth.uid() = owner)
-    WITH CHECK (bucket_id = 'menu-images' AND auth.uid() = owner);
+    USING (
+        bucket_id = 'menu-images'
+        AND (
+            auth.uid() = owner
+            OR EXISTS (
+                SELECT 1 FROM public.businesses b
+                WHERE b.id::text = (storage.foldername(name))[1]
+                  AND b.user_id = auth.uid()
+            )
+        )
+    )
+    WITH CHECK (
+        bucket_id = 'menu-images'
+        AND (
+            auth.uid() = owner
+            OR EXISTS (
+                SELECT 1 FROM public.businesses b
+                WHERE b.id::text = (storage.foldername(name))[1]
+                  AND b.user_id = auth.uid()
+            )
+        )
+    );
 
--- 4) Giriş yapmış kullanıcılar kendi yükledikleri görselleri silebilir
+-- 4) Giriş yapmış kullanıcılar kendi işletme görsellerini silebilir
 DROP POLICY IF EXISTS "Kullanicilar kendi gorsellerini silebilir" ON storage.objects;
 CREATE POLICY "Kullanicilar kendi gorsellerini silebilir"
     ON storage.objects
     FOR DELETE
     TO authenticated
-    USING (bucket_id = 'menu-images' AND auth.uid() = owner);
-
+    USING (
+        bucket_id = 'menu-images'
+        AND (
+            auth.uid() = owner
+            OR EXISTS (
+                SELECT 1 FROM public.businesses b
+                WHERE b.id::text = (storage.foldername(name))[1]
+                  AND b.user_id = auth.uid()
+            )
+        )
+    );

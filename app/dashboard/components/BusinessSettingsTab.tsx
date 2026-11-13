@@ -2,7 +2,11 @@
 
 import { useState, useRef } from "react";
 import { createClient } from "@/utils/supabase/client";
-import { compressAndUploadImage } from "@/utils/imageCompression";
+import {
+  compressImageToWebP,
+  uploadCompressedFile,
+  deleteStorageImages,
+} from "@/utils/imageCompression";
 import { Business, TemplateId } from "@/types/database";
 import {
   Store,
@@ -92,6 +96,7 @@ export default function BusinessSettingsTab({
 
   const [businessName, setBusinessName] = useState(business.business_name);
   const [logoUrl, setLogoUrl] = useState<string | null>(business.logo_url);
+  const [pendingLogoFile, setPendingLogoFile] = useState<File | null>(null);
   const [templateId, setTemplateId] = useState<TemplateId>(
     business.template_id
   );
@@ -120,6 +125,12 @@ export default function BusinessSettingsTab({
     text: string;
   } | null>(null);
 
+  const revokeLogoBlobIfNeeded = (url: string | null) => {
+    if (url && url.startsWith("blob:")) {
+      URL.revokeObjectURL(url);
+    }
+  };
+
   const handleLogoChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -129,14 +140,20 @@ export default function BusinessSettingsTab({
     setFeedback(null);
 
     try {
-      const result = await compressAndUploadImage(file, business.id, "logos");
-      setLogoUrl(result.publicUrl);
+      // Sadece tarayıcıda WebP formatına sıkıştır ve yerel önizleme göster.
+      // Storage'a yükleme işlemi "Ayarları Kaydet" butonuna basıldığında yapılır.
+      const result = await compressImageToWebP(file);
+      revokeLogoBlobIfNeeded(logoUrl);
+      const localPreviewUrl = URL.createObjectURL(result.file);
+
+      setPendingLogoFile(result.file);
+      setLogoUrl(localPreviewUrl);
       setLogoCompressionInfo(
-        `Logo WebP olarak optimize edildi (${result.originalSizeKB} KB → ${result.compressedSizeKB} KB)`
+        `Logo WebP olarak hazırlandı (${result.originalSizeKB} KB → ${result.compressedSizeKB} KB)`
       );
     } catch (err) {
       const msg =
-        err instanceof Error ? err.message : "Logo yüklenirken hata oluştu.";
+        err instanceof Error ? err.message : "Logo işlenirken hata oluştu.";
       setFeedback({ type: "error", text: msg });
     } finally {
       setLogoUploading(false);
@@ -168,11 +185,30 @@ export default function BusinessSettingsTab({
 
     setSaving(true);
 
+    let finalLogoUrl = logoUrl;
+    const previousSavedLogoUrl = business.logo_url;
+
+    try {
+      if (pendingLogoFile) {
+        finalLogoUrl = await uploadCompressedFile(
+          pendingLogoFile,
+          business.id,
+          "logos"
+        );
+      }
+    } catch (err) {
+      setSaving(false);
+      const msg =
+        err instanceof Error ? err.message : "Logo yüklenirken hata oluştu.";
+      setFeedback({ type: "error", text: msg });
+      return;
+    }
+
     const { data, error } = await supabase
       .from("businesses")
       .update({
         business_name: trimmedName,
-        logo_url: logoUrl,
+        logo_url: finalLogoUrl,
         template_id: templateId,
         theme_color: themeColor,
         currency,
@@ -188,6 +224,9 @@ export default function BusinessSettingsTab({
     setSaving(false);
 
     if (error || !data) {
+      if (pendingLogoFile && finalLogoUrl) {
+        await deleteStorageImages([finalLogoUrl]);
+      }
       setFeedback({
         type: "error",
         text: `Ayarlar kaydedilirken hata oluştu: ${error?.message}`,
@@ -195,6 +234,14 @@ export default function BusinessSettingsTab({
       return;
     }
 
+    // Eski logo değiştirildiyse veya kaldırıldıysa eski dosyayı Storage'dan sil
+    if (previousSavedLogoUrl && previousSavedLogoUrl !== finalLogoUrl) {
+      await deleteStorageImages([previousSavedLogoUrl]);
+    }
+
+    revokeLogoBlobIfNeeded(logoUrl);
+    setPendingLogoFile(null);
+    setLogoUrl(finalLogoUrl);
     onBusinessUpdate(data as Business);
     setInstagramUsername(cleanedInstagram);
     setFeedback({
@@ -251,6 +298,7 @@ export default function BusinessSettingsTab({
                   <img
                     src={logoUrl}
                     alt={businessName}
+                    crossOrigin="anonymous"
                     className="w-full h-full object-cover"
                   />
                 ) : (
@@ -290,6 +338,8 @@ export default function BusinessSettingsTab({
                     <button
                       type="button"
                       onClick={() => {
+                        revokeLogoBlobIfNeeded(logoUrl);
+                        setPendingLogoFile(null);
                         setLogoUrl(null);
                         setLogoCompressionInfo(null);
                       }}

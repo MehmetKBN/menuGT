@@ -1,4 +1,4 @@
-import { Suspense } from "react";
+import { Suspense, cache } from "react";
 import Link from "next/link";
 import { createClient } from "@/utils/supabase/server";
 import LogoutButton from "@/app/dashboard/LogoutButton";
@@ -31,46 +31,48 @@ type UserSessionSummary = {
   businessSlug?: string;
 };
 
-async function getUserSessionSummary(): Promise<UserSessionSummary> {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+const getUserSessionSummary = cache(
+  async (): Promise<UserSessionSummary> => {
+    const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+    const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 
-  if (
-    !url ||
-    !anonKey ||
-    url === "buraya_supabase_project_url_yapistirin" ||
-    anonKey === "buraya_supabase_anon_public_key_yapistirin" ||
-    !url.startsWith("http")
-  ) {
-    return { isLoggedIn: false };
-  }
-
-  try {
-    const supabase = await createClient();
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
-
-    if (!user) {
+    if (
+      !url ||
+      !anonKey ||
+      url === "buraya_supabase_project_url_yapistirin" ||
+      anonKey === "buraya_supabase_anon_public_key_yapistirin" ||
+      !url.startsWith("http")
+    ) {
       return { isLoggedIn: false };
     }
 
-    const { data: business } = await supabase
-      .from("businesses")
-      .select("business_name, slug")
-      .eq("user_id", user.id)
-      .maybeSingle();
+    try {
+      const supabase = await createClient();
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
 
-    return {
-      isLoggedIn: true,
-      email: user.email,
-      businessName: business?.business_name,
-      businessSlug: business?.slug,
-    };
-  } catch {
-    return { isLoggedIn: false };
+      if (!user) {
+        return { isLoggedIn: false };
+      }
+
+      const { data: business } = await supabase
+        .from("businesses")
+        .select("business_name, slug")
+        .eq("user_id", user.id)
+        .maybeSingle();
+
+      return {
+        isLoggedIn: true,
+        email: user.email,
+        businessName: business?.business_name,
+        businessSlug: business?.slug,
+      };
+    } catch {
+      return { isLoggedIn: false };
+    }
   }
-}
+);
 
 async function HeaderAuthActions() {
   const session = await getUserSessionSummary();
