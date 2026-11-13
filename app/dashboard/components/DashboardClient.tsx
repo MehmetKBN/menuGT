@@ -6,6 +6,7 @@ import { Business, Category, Product } from "@/types/database";
 import LogoutButton from "../LogoutButton";
 import MenuManagementTab from "./MenuManagementTab";
 import BusinessSettingsTab from "./BusinessSettingsTab";
+import QrCodeTab from "./QrCodeTab";
 import {
   QrCode,
   UtensilsCrossed,
@@ -16,7 +17,7 @@ import {
   Store,
 } from "lucide-react";
 
-type ActiveTab = "menu" | "settings";
+type ActiveTab = "menu" | "settings" | "qr";
 
 interface DashboardClientProps {
   initialBusiness: Business;
@@ -58,9 +59,9 @@ export default function DashboardClient({
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col justify-between">
-      {/* Üst Yönetim Barı (Mobil Uyumlu & Kompakt) */}
-      <header className="w-full border-b border-slate-200/80 bg-white sticky top-0 z-30">
+    <div className="min-h-screen bg-slate-50 print:bg-white flex flex-col justify-between">
+      {/* Üst Yönetim Barı (Yazdırırken gizlenir) */}
+      <header className="print:hidden w-full border-b border-slate-200/80 bg-white sticky top-0 z-30">
         <div className="max-w-6xl mx-auto px-3 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-2">
           {/* Sol: Logo & İşletme Adı */}
           <div className="flex items-center gap-2 sm:gap-3 min-w-0">
@@ -88,7 +89,7 @@ export default function DashboardClient({
                   className="w-6 h-6 sm:w-7 sm:h-7 rounded-lg object-cover border border-slate-200 shrink-0"
                 />
               ) : (
-                <Store className="w-4 h-4 text-orange-600 shrink-0 hidden xs:inline" />
+                <Store className="w-4 h-4 text-orange-600 shrink-0 hidden sm:inline" />
               )}
               <span className="font-bold text-xs sm:text-sm text-slate-800 truncate max-w-[110px] sm:max-w-xs">
                 {business.business_name}
@@ -133,21 +134,21 @@ export default function DashboardClient({
       </header>
 
       {/* Ana Yönetim Alanı */}
-      <main className="max-w-6xl mx-auto px-3.5 sm:px-6 py-4 sm:py-8 w-full flex-1 space-y-4 sm:space-y-6">
-        {/* Sekme Navigasyonu (Ferah Segmented Control) */}
-        <div className="flex items-center justify-between gap-4 bg-white p-1.5 rounded-2xl border border-slate-200/80 shadow-2xs">
-          <div className="grid grid-cols-2 sm:flex items-center gap-1 w-full sm:w-auto">
+      <main className="max-w-6xl mx-auto px-3.5 sm:px-6 py-4 sm:py-8 print:p-0 w-full flex-1 space-y-4 sm:space-y-6">
+        {/* 3'lü Sekme Navigasyonu (Mobilde Tek Satırda Ferah Segmented Control, Yazdırırken Gizlenir) */}
+        <div className="print:hidden flex items-center justify-between gap-4 bg-white p-1.5 rounded-2xl border border-slate-200/80 shadow-2xs">
+          <div className="grid grid-cols-3 sm:flex items-center gap-1 w-full sm:w-auto">
             <button
               type="button"
               onClick={() => setActiveTab("menu")}
-              className={`inline-flex items-center justify-center gap-1.5 sm:gap-2 px-3 py-2 sm:px-4 sm:py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all whitespace-nowrap cursor-pointer ${
+              className={`inline-flex items-center justify-center gap-1.5 sm:gap-2 px-2 py-2 sm:px-4 sm:py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all whitespace-nowrap cursor-pointer ${
                 activeTab === "menu"
                   ? "bg-orange-600 text-white shadow-xs"
                   : "text-slate-600 hover:text-slate-900 hover:bg-slate-100"
               }`}
             >
               <UtensilsCrossed className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
-              <span className="sm:hidden">Menü Yönetimi</span>
+              <span className="sm:hidden">Menü</span>
               <span className="hidden sm:inline">
                 Menü Yönetimi (Kategoriler & Ürünler)
               </span>
@@ -156,17 +157,31 @@ export default function DashboardClient({
             <button
               type="button"
               onClick={() => setActiveTab("settings")}
-              className={`inline-flex items-center justify-center gap-1.5 sm:gap-2 px-3 py-2 sm:px-4 sm:py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all whitespace-nowrap cursor-pointer ${
+              className={`inline-flex items-center justify-center gap-1.5 sm:gap-2 px-2 py-2 sm:px-4 sm:py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all whitespace-nowrap cursor-pointer ${
                 activeTab === "settings"
                   ? "bg-orange-600 text-white shadow-xs"
                   : "text-slate-600 hover:text-slate-900 hover:bg-slate-100"
               }`}
             >
               <Settings className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
-              <span className="sm:hidden">İşletme Ayarları</span>
+              <span className="sm:hidden">Ayarlar</span>
               <span className="hidden sm:inline">
                 İşletme & Tasarım Ayarları
               </span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setActiveTab("qr")}
+              className={`inline-flex items-center justify-center gap-1.5 sm:gap-2 px-2 py-2 sm:px-4 sm:py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all whitespace-nowrap cursor-pointer ${
+                activeTab === "qr"
+                  ? "bg-orange-600 text-white shadow-xs"
+                  : "text-slate-600 hover:text-slate-900 hover:bg-slate-100"
+              }`}
+            >
+              <QrCode className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
+              <span className="sm:hidden">QR & Baskı</span>
+              <span className="hidden sm:inline">QR Kod & Masa Kartı</span>
             </button>
           </div>
 
@@ -179,7 +194,7 @@ export default function DashboardClient({
         </div>
 
         {/* Seçili Sekme İçeriği */}
-        {activeTab === "menu" ? (
+        {activeTab === "menu" && (
           <MenuManagementTab
             key={business.id}
             business={business}
@@ -190,7 +205,9 @@ export default function DashboardClient({
               setProducts(updatedProducts);
             }}
           />
-        ) : (
+        )}
+
+        {activeTab === "settings" && (
           <BusinessSettingsTab
             key={business.id}
             business={business}
@@ -199,10 +216,18 @@ export default function DashboardClient({
             }}
           />
         )}
+
+        {activeTab === "qr" && (
+          <QrCodeTab
+            key={business.id}
+            business={business}
+            onSwitchToSettings={() => setActiveTab("settings")}
+          />
+        )}
       </main>
 
-      {/* Alt Bilgi */}
-      <footer className="border-t border-slate-200/70 bg-white py-4 text-center text-xs text-slate-500 mt-6">
+      {/* Alt Bilgi (Yazdırırken gizlenir) */}
+      <footer className="print:hidden border-t border-slate-200/70 bg-white py-4 text-center text-xs text-slate-500 mt-6">
         menuGT &bull; İşletme Yönetim Paneli ({business.business_name})
       </footer>
     </div>

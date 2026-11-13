@@ -33,3 +33,22 @@ body {
   -ms-overflow-style: none;
   scrollbar-width: none;
 }
+
+@media print {
+  * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  #table-tent-scale-stage,
+  #table-tent-scale-wrapper {
+    width: 420px !important;
+    height: 594px !important;
+    transform: none !important;
+    margin: 0 auto !important;
+  }
+
+  @page {
+    margin: 12mm;
+  }
+}
