@@ -2,7 +2,7 @@
 
 import { useState, useMemo, useEffect } from "react";
 import Link from "next/link";
-import { Business, Category, Product } from "@/types/database";
+import { PublicBusiness, Category, Product } from "@/types/database";
 import BrandLogo from "@/components/BrandLogo";
 import {
   Wifi,
@@ -17,7 +17,7 @@ import {
 } from "lucide-react";
 
 interface PublicMenuClientProps {
-  business: Business;
+  business: PublicBusiness;
   categories: Category[];
   products: Product[];
   stickyTopClass?: string;

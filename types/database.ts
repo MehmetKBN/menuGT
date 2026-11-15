@@ -17,6 +17,11 @@ export interface Business {
   created_at: string;
 }
 
+export type PublicBusiness = Omit<
+  Business,
+  "user_id" | "plan_tier" | "created_at"
+>;
+
 export interface Category {
   id: string;
   business_id: string;

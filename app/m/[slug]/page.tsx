@@ -2,7 +2,7 @@ import { Suspense, cache } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { createClient } from "@/utils/supabase/server";
-import { Business, Category, Product } from "@/types/database";
+import { PublicBusiness, Category, Product } from "@/types/database";
 import PublicMenuClient from "./PublicMenuClient";
 import { QrCode, SearchX, ArrowLeft, Loader2 } from "lucide-react";
 
@@ -10,16 +10,25 @@ type PageProps = {
   params: Promise<{ slug: string }>;
 };
 
+const PUBLIC_BUSINESS_COLUMNS =
+  "id, business_name, slug, logo_url, template_id, theme_color, wifi_name, wifi_password, instagram_username, working_hours, currency";
+
+const PUBLIC_CATEGORY_COLUMNS =
+  "id, business_id, name, sort_order, is_active";
+
+const PUBLIC_PRODUCT_COLUMNS =
+  "id, category_id, business_id, name, description, price, image_url, is_available, sort_order";
+
 const getBusinessBySlug = cache(
-  async (slug: string): Promise<Business | null> => {
+  async (slug: string): Promise<PublicBusiness | null> => {
     const supabase = await createClient();
     const { data: business } = await supabase
       .from("businesses")
-      .select("*")
+      .select(PUBLIC_BUSINESS_COLUMNS)
       .eq("slug", slug)
       .maybeSingle();
 
-    return (business as Business | null) ?? null;
+    return (business as PublicBusiness | null) ?? null;
   }
 );
 
@@ -129,24 +138,25 @@ async function PublicMenuContent({
     );
   }
 
-  // Kategorileri ve ürünleri sort_order sırasına göre çek
+  // Kategorileri ve ürünleri yalnızca vitrin sütunlarıyla, sort_order sırasına göre çek
   const supabase = await createClient();
   const [{ data: categories }, { data: products }] = await Promise.all([
     supabase
       .from("categories")
-      .select("*")
+      .select(PUBLIC_CATEGORY_COLUMNS)
       .eq("business_id", business.id)
+      .eq("is_active", true)
       .order("sort_order", { ascending: true }),
     supabase
       .from("products")
-      .select("*")
+      .select(PUBLIC_PRODUCT_COLUMNS)
       .eq("business_id", business.id)
       .order("sort_order", { ascending: true }),
   ]);
 
   return (
     <PublicMenuClient
-      business={business as Business}
+      business={business}
       categories={(categories ?? []) as Category[]}
       products={(products ?? []) as Product[]}
     />
