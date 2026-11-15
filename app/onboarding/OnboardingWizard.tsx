@@ -313,7 +313,7 @@ export default function OnboardingWizard({
             <div className="flex items-stretch rounded-xl border border-slate-200 overflow-hidden focus-within:ring-2 focus-within:ring-orange-500/20 focus-within:border-orange-600 transition-all">
               <div className="bg-slate-100 px-3.5 flex items-center gap-1.5 border-r border-slate-200 text-xs sm:text-sm font-mono text-slate-500 select-none shrink-0">
                 <Link2 className="w-4 h-4 text-slate-400 hidden sm:inline" />
-                <span>menugt.com/m/</span>
+                <span>menugt.mehmetkaban.tr/m/</span>
               </div>
               <input
                 id="slug"
@@ -356,7 +356,9 @@ export default function OnboardingWizard({
               <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs sm:text-sm flex items-center gap-2">
                 <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
                 <span>
-                  <strong className="font-mono">menugt.com/m/{slug}</strong>{" "}
+                  <strong className="font-mono">
+                    menugt.mehmetkaban.tr/m/{slug}
+                  </strong>{" "}
                   kullanılabilir!
                 </span>
               </div>
@@ -367,7 +369,9 @@ export default function OnboardingWizard({
                 <div className="flex items-start gap-2 text-red-800 text-xs sm:text-sm">
                   <XCircle className="w-4 h-4 text-red-600 shrink-0 mt-0.5" />
                   <span>
-                    <strong className="font-mono">menugt.com/m/{slug}</strong>{" "}
+                    <strong className="font-mono">
+                      menugt.mehmetkaban.tr/m/{slug}
+                    </strong>{" "}
                     daha önce alınmış. Aşağıdaki müsait alternatiflerden birine
                     tıklayarak hemen seçebilirsiniz:
                   </span>

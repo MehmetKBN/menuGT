@@ -22,6 +22,12 @@ import {
   Moon,
   Clock,
   ShieldCheck,
+  Eye,
+  HelpCircle,
+  ChevronDown,
+  Layers,
+  Package,
+  Image as ImageIcon,
 } from "lucide-react";
 
 type UserSessionSummary = {
@@ -30,6 +36,34 @@ type UserSessionSummary = {
   businessName?: string;
   businessSlug?: string;
 };
+
+const FAQ_ITEMS = [
+  {
+    question: "Ücretsiz QR menü nasıl oluşturulur?",
+    answer:
+      "menuGT (menugt.mehmetkaban.tr) üzerinden e-posta adresiniz veya Google hesabınızla ücretsiz kayıt olun. İşletme adınızı ve benzersiz menü linkinizi seçtikten sonra yönetim panelinden kategorilerinizi, ürünlerinizi ve fiyatlarınızı ekleyerek dijital QR menünüzü 2 dakika içinde yayınlayabilirsiniz.",
+  },
+  {
+    question: "Fiyatları değiştirdiğimde masadaki QR kod değişir mi?",
+    answer:
+      "Hayır, kesinlikle değişmez. QR kodunuz işletmenizin sabit menü adresine (menugt.mehmetkaban.tr/m/isletme-adiniz) yönlendirir. Yönetim panelinden fiyat güncellediğinizde, yeni ürün eklediğinizde veya menü şablonunu değiştirdiğinizde masadaki QR kartlarını yenilemenize gerek kalmadan değişiklikler anında müşterilerinize yansır.",
+  },
+  {
+    question: "QR masa kartını nasıl bastırabilirim?",
+    answer:
+      "Yönetim panelinizdeki 'QR Kod & Masa Kartı' sekmesinden Modern Minimal, Gece & Lüks veya Marka Vurgulu masa kartı tasarımlarından birini seçebilirsiniz. Hazırlanan A5/A6 dikey oranlı masa kartını yüksek çözünürlüklü PNG görsel olarak indirebilir veya 'Doğrudan Yazdır / PDF' butonuyla kendi yazıcınızdan ya da matbaadan hemen çıktı alabilirsiniz.",
+  },
+  {
+    question: "Fotoğraf yüklerken boyut sınırı var mı?",
+    answer:
+      "Telefonunuzla çektiğiniz yüksek çözünürlüklü (15 MB'a kadar JPG, PNG, WebP) yemek ve ürün fotoğraflarını doğrudan yükleyebilirsiniz. menuGT akıllı görsel motoru, yüklediğiniz fotoğrafları tarayıcınızda otomatik olarak maksimum 400 KB boyutunda WebP formatına sıkıştırır; böylece menünüz en zayıf internet çekiminde bile saniyesinde açılır.",
+  },
+  {
+    question: "Kaç kategori ve ürün ekleyebilirim?",
+    answer:
+      "Ücretsiz Başlangıç Paketi kapsamında her işletme hesabında 15 adet kategori ve toplam 100 adet ürün ekleme hakkı tamamen ücretsiz olarak sunulmaktadır. Bu kapasite standart bir kafe, restoran, pastane, burgerci veya pub işletmesinin tüm menüsü için fazlasıyla yeterlidir.",
+  },
+];
 
 const getUserSessionSummary = cache(
   async (): Promise<UserSessionSummary> => {
@@ -135,7 +169,7 @@ async function HeroActionButtons() {
           </span>
         </div>
 
-        <div className="flex flex-col sm:flex-row items-center lg:items-start justify-center lg:justify-start gap-3">
+        <div className="flex flex-col sm:flex-row flex-wrap items-center lg:items-start justify-center lg:justify-start gap-3">
           <Link
             href="/dashboard"
             prefetch={false}
@@ -146,13 +180,21 @@ async function HeroActionButtons() {
             <ArrowRight className="w-4 h-4 shrink-0" />
           </Link>
 
-          {session.businessSlug && (
+          {session.businessSlug ? (
             <Link
               href={`/m/${session.businessSlug}`}
               className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-4 rounded-2xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-800 font-bold text-sm sm:text-base shadow-xs transition-all"
             >
               <span>Canlı Menüm (/m/{session.businessSlug})</span>
               <ExternalLink className="w-4 h-4 text-orange-600 shrink-0" />
+            </Link>
+          ) : (
+            <Link
+              href="/menu"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-4 rounded-2xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-800 font-bold text-sm sm:text-base shadow-xs transition-all"
+            >
+              <Eye className="w-4 h-4 text-orange-600 shrink-0" />
+              <span>Örnek Menüyü Gör</span>
             </Link>
           )}
         </div>
@@ -161,7 +203,7 @@ async function HeroActionButtons() {
   }
 
   return (
-    <div className="flex flex-col sm:flex-row items-center lg:items-start justify-center lg:justify-start gap-3.5 pt-1">
+    <div className="flex flex-col sm:flex-row flex-wrap items-center lg:items-start justify-center lg:justify-start gap-3.5 pt-1">
       <Link
         href="/login?tab=register"
         className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-7 py-4 rounded-2xl bg-orange-600 hover:bg-orange-700 text-white font-bold text-sm sm:text-base shadow-lg shadow-orange-600/25 transition-all"
@@ -171,26 +213,75 @@ async function HeroActionButtons() {
       </Link>
 
       <Link
-        href="/login"
-        className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-4 rounded-2xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-800 font-bold text-sm sm:text-base shadow-xs transition-all"
+        href="/menu"
+        className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-4 rounded-2xl border-2 border-orange-200 bg-white hover:bg-orange-50/60 text-slate-900 font-bold text-sm sm:text-base shadow-xs transition-all"
       >
-        <LogIn className="w-4 h-4 text-orange-600" />
-        <span>İşletme Girişi</span>
+        <Eye className="w-4 h-4 text-orange-600 shrink-0" />
+        <span>Örnek Menüyü Gör</span>
       </Link>
     </div>
   );
 }
 
 export default function HomePage() {
+  const softwareApplicationJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    name: "menuGT",
+    url: "https://menugt.mehmetkaban.tr",
+    applicationCategory: "BusinessApplication",
+    operatingSystem: "Web, iOS, Android",
+    description:
+      "Kafe, restoran, lokanta ve pub işletmeleri için ücretsiz dijital QR menü ve baskıya hazır A5 masa kartı oluşturma sistemi.",
+    offers: {
+      "@type": "Offer",
+      price: "0",
+      priceCurrency: "TRY",
+      description:
+        "15 Kategori, 100 Ürün, 3 Menü Şablonu ve Baskıya Hazır A5 QR Masa Kartı içeren Ücretsiz Başlangıç Paketi.",
+    },
+  };
+
+  const faqPageJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: FAQ_ITEMS.map((item) => ({
+      "@type": "Question",
+      name: item.question,
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: item.answer,
+      },
+    })),
+  };
+
   return (
     <div className="min-h-screen bg-gradient-to-b from-orange-50/60 via-white to-slate-50 flex flex-col justify-between text-slate-900">
+      {/* Yapısal Veri (JSON-LD: SoftwareApplication & FAQPage) */}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(softwareApplicationJsonLd),
+        }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(faqPageJsonLd),
+        }}
+      />
+
       {/* ====================================================================
           ÜST GEZİNME BARI (STICKY NAVBAR)
          ==================================================================== */}
       <header className="w-full border-b border-orange-100/80 bg-white/85 backdrop-blur-md sticky top-0 z-30">
         <div className="max-w-6xl mx-auto px-3.5 sm:px-6 h-16 flex items-center justify-between gap-2">
           <div className="flex items-center gap-6">
-            <Link href="/" className="flex items-center gap-2 shrink-0">
+            <Link
+              href="/"
+              aria-label="menuGT Ana Sayfa"
+              className="flex items-center gap-2 shrink-0"
+            >
               <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-orange-600 flex items-center justify-center text-white shadow-sm shadow-orange-600/25 shrink-0">
                 <QrCode className="w-5 h-5" />
               </div>
@@ -199,7 +290,14 @@ export default function HomePage() {
               </span>
             </Link>
 
-            <nav className="hidden md:flex items-center gap-6 text-sm font-semibold text-slate-600">
+            <nav className="hidden md:flex items-center gap-5 text-sm font-semibold text-slate-600">
+              <Link
+                href="/menu"
+                className="text-orange-600 hover:text-orange-700 font-bold flex items-center gap-1 transition-colors"
+              >
+                <Eye className="w-3.5 h-3.5" />
+                <span>Örnek Menü</span>
+              </Link>
               <a
                 href="#nasil-calisir"
                 className="hover:text-orange-600 transition-colors"
@@ -210,13 +308,19 @@ export default function HomePage() {
                 href="#sablonlar"
                 className="hover:text-orange-600 transition-colors"
               >
-                Menü Şablonları
+                Şablonlar
               </a>
               <a
-                href="#ozellikler"
+                href="#ucretsiz-paket"
                 className="hover:text-orange-600 transition-colors"
               >
-                Özellikler
+                Ücretsiz Paket
+              </a>
+              <a
+                href="#sss"
+                className="hover:text-orange-600 transition-colors"
+              >
+                SSS
               </a>
             </nav>
           </div>
@@ -233,7 +337,7 @@ export default function HomePage() {
 
       <main className="flex-1">
         {/* ==================================================================
-            1. HERO ALANI (BAŞLIK, CTA VE CANLI MOBİL MENÜ + MASA KARTI MAKETİ)
+            1. HERO ALANI (BAŞLIK, CTA VE GERÇEKÇİ CANLI TELEFON ÖNİZLEMESİ)
            ================================================================== */}
         <section className="max-w-6xl mx-auto px-4 sm:px-6 pt-10 pb-16 sm:py-20">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
@@ -251,10 +355,10 @@ export default function HomePage() {
               </h1>
 
               <p className="text-base sm:text-lg text-slate-600 max-w-2xl mx-auto lg:mx-0 leading-relaxed">
-                Matbaa masrafına ve eskiyen kağıt menülere son verin. Fiyatları
-                saniyeler içinde telefonunuzdan güncelleyin, tükenen ürünleri tek
-                şalterle gizleyin ve baskıya hazır QR masa kartınızı hemen
-                indirin.
+                <strong>menuGT</strong> ile matbaa masrafına ve eskiyen kağıt
+                menülere son verin. Fiyatları saniyeler içinde telefonunuzdan
+                güncelleyin, tükenen ürünleri tek şalterle gizleyin ve baskıya
+                hazır A5 QR masa kartınızı hemen indirin.
               </p>
 
               {/* Oturum Duyarlı Hero Butonları */}
@@ -270,41 +374,49 @@ export default function HomePage() {
               <div className="pt-2 flex flex-wrap items-center justify-center lg:justify-start gap-x-6 gap-y-2 text-xs sm:text-sm font-medium text-slate-500">
                 <span className="inline-flex items-center gap-1.5">
                   <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-                  Teknik bilgi gerektirmez
+                  15 Kategori &amp; 100 Ürün Ücretsiz
                 </span>
                 <span className="inline-flex items-center gap-1.5">
                   <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-                  Baskıya hazır A5 Masa Kartı
+                  Baskıya Hazır A5 Masa Kartı
                 </span>
                 <span className="inline-flex items-center gap-1.5">
                   <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-                  Anında fiyat güncelleme
+                  Anında Fiyat Güncelleme
                 </span>
               </div>
             </div>
 
-            {/* Sağ: Canlı Mobil Menü + Masa Kartı Simülasyonu (Mockup) */}
-            <div className="lg:col-span-5 relative flex justify-center">
+            {/* Sağ: Gerçekçi Canlı Telefon Önizlemesi (/menu Bağlantılı) */}
+            <div className="lg:col-span-5 relative flex flex-col items-center">
               {/* Arka Plan Dekoratif Işıma */}
               <div className="absolute -inset-4 bg-gradient-to-tr from-orange-200/50 via-amber-100/40 to-transparent rounded-full blur-2xl pointer-events-none" />
 
-              <div className="relative w-full max-w-[340px]">
-                {/* Telefon Çerçevesi (Mobil Menü Önizlemesi) */}
-                <div className="bg-white rounded-[36px] border-[6px] border-slate-900 shadow-2xl overflow-hidden">
-                  {/* Üst Çentik Barı */}
+              <div className="relative w-full max-w-[350px]">
+                {/* Telefon Çerçevesi (Gerçek Ekran Görüntüsü Görünümü) */}
+                <div className="bg-white rounded-[38px] border-[7px] border-slate-900 shadow-2xl overflow-hidden">
+                  {/* Üst Kamera Çentiği & Vurgu Barı */}
+                  <div className="bg-slate-900 py-1.5 flex justify-center">
+                    <div className="w-20 h-3 rounded-full bg-slate-800" />
+                  </div>
                   <div className="bg-orange-600 h-1.5 w-full" />
-                  <div className="p-4 bg-[#FAF8F5] border-b border-stone-200/80 space-y-3">
+
+                  {/* İşletme Başlığı */}
+                  <div className="p-3.5 bg-[#FAF8F5] border-b border-stone-200/80 space-y-2.5">
                     <div className="flex items-center gap-3">
-                      <div className="w-11 h-11 rounded-2xl bg-orange-600 text-white font-extrabold text-lg flex items-center justify-center shadow-xs">
-                        Y
-                      </div>
-                      <div>
-                        <p className="font-extrabold text-sm text-slate-900">
-                          Yumru Cafe & Bistro
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src="https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?auto=format&fit=crop&w=200&q=80"
+                        alt="Aroma Artisan Cafe & Bistro Logo"
+                        className="w-12 h-12 rounded-2xl object-cover border border-stone-200 shadow-2xs shrink-0"
+                      />
+                      <div className="min-w-0">
+                        <p className="font-extrabold text-sm text-slate-900 truncate">
+                          Aroma Artisan Cafe &amp; Bistro
                         </p>
                         <p className="text-[11px] text-slate-500 flex items-center gap-1">
-                          <Clock className="w-3 h-3 text-orange-600" />
-                          08:00 - 23:30
+                          <Clock className="w-3 h-3 text-orange-600 shrink-0" />
+                          <span>08:00 - 23:30 &bull; Wi-Fi Aktif</span>
                         </p>
                       </div>
                     </div>
@@ -312,89 +424,119 @@ export default function HomePage() {
                     <div className="flex items-center gap-1.5">
                       <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white border border-stone-200 text-[10px] font-bold text-slate-700">
                         <Wifi className="w-3 h-3 text-orange-600" />
-                        Wi-Fi Şifresi
+                        AromaCafe_5G
                       </span>
                       <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white border border-stone-200 text-[10px] font-bold text-slate-700">
-                        @yumrucafe
+                        @aromaartisancafe
                       </span>
                     </div>
                   </div>
 
                   {/* Kategori Sekmeleri */}
-                  <div className="px-4 py-2 bg-white border-b border-slate-100 flex items-center gap-1.5 overflow-hidden">
-                    <span className="px-2.5 py-1 rounded-full bg-orange-600 text-white text-[10px] font-bold">
-                      Sıcak Kahveler
+                  <div className="px-3.5 py-2 bg-white border-b border-slate-100 flex items-center gap-1.5 overflow-hidden">
+                    <span className="px-2.5 py-1 rounded-full bg-orange-600 text-white text-[10px] font-bold shrink-0">
+                      Özel Kahveler
                     </span>
-                    <span className="px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 text-[10px] font-bold">
-                      Soğuk İçecekler
+                    <span className="px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 text-[10px] font-bold shrink-0">
+                      El Yapımı Tatlılar
                     </span>
-                    <span className="px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 text-[10px] font-bold">
-                      Tatlılar
+                    <span className="px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 text-[10px] font-bold shrink-0">
+                      Burgerler
                     </span>
                   </div>
 
-                  {/* Örnek Ürünler */}
-                  <div className="p-4 space-y-3 bg-white">
-                    <div className="p-2.5 rounded-2xl border border-slate-100 flex items-center justify-between gap-2 shadow-2xs">
-                      <div className="space-y-0.5">
-                        <p className="text-xs font-bold text-slate-900">
-                          Cortado & Kruvasan
+                  {/* Fotoğraflı Gerçek Ürün Kartları */}
+                  <div className="p-3.5 space-y-2.5 bg-white">
+                    <div className="p-2 rounded-2xl border border-slate-100 flex items-center gap-2.5 shadow-2xs">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src="https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?auto=format&fit=crop&w=200&q=80"
+                        alt="Cortado ve Tereyağlı Kruvasan"
+                        className="w-13 h-13 rounded-xl object-cover shrink-0"
+                      />
+                      <div className="min-w-0 flex-1 space-y-0.5">
+                        <p className="text-xs font-bold text-slate-900 truncate">
+                          Cortado &amp; Kruvasan
                         </p>
-                        <p className="text-[10px] text-slate-500">
-                          Çift shot espresso, tereyağlı taze kruvasan
+                        <p className="text-[10px] text-slate-500 line-clamp-1">
+                          %100 Arabica çift shot espresso, taze kruvasan
                         </p>
                       </div>
                       <span className="px-2.5 py-1 rounded-xl bg-orange-600 text-white font-extrabold text-xs shrink-0">
-                        145 ₺
+                        165 ₺
                       </span>
                     </div>
 
-                    <div className="p-2.5 rounded-2xl border border-slate-100 flex items-center justify-between gap-2 shadow-2xs">
-                      <div className="space-y-0.5">
-                        <p className="text-xs font-bold text-slate-900">
+                    <div className="p-2 rounded-2xl border border-slate-100 flex items-center gap-2.5 shadow-2xs">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src="https://images.unsplash.com/photo-1533134242443-d4fd215305ad?auto=format&fit=crop&w=200&q=80"
+                        alt="San Sebastian Cheesecake"
+                        className="w-13 h-13 rounded-xl object-cover shrink-0"
+                      />
+                      <div className="min-w-0 flex-1 space-y-0.5">
+                        <p className="text-xs font-bold text-slate-900 truncate">
                           San Sebastian Cheesecake
                         </p>
-                        <p className="text-[10px] text-slate-500">
-                          Belçika çikolatalı sıcak sos ile
+                        <p className="text-[10px] text-slate-500 line-clamp-1">
+                          Sıcak Belçika çikolata sosu ve taze çilek ile
                         </p>
                       </div>
                       <span className="px-2.5 py-1 rounded-xl bg-orange-600 text-white font-extrabold text-xs shrink-0">
-                        180 ₺
+                        195 ₺
                       </span>
                     </div>
 
-                    <div className="p-2.5 rounded-2xl border border-slate-100 bg-slate-50/80 opacity-65 flex items-center justify-between gap-2">
-                      <div className="space-y-0.5">
+                    <div className="p-2 rounded-2xl border border-slate-100 bg-slate-50/90 opacity-65 flex items-center gap-2.5">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src="https://images.unsplash.com/photo-1488477181946-6428a0291777?auto=format&fit=crop&w=200&q=80"
+                        alt="Çilekli ve Muzlu Magnolia"
+                        className="w-13 h-13 rounded-xl object-cover grayscale shrink-0"
+                      />
+                      <div className="min-w-0 flex-1 space-y-0.5">
                         <div className="flex items-center gap-1.5">
-                          <p className="text-xs font-bold text-slate-800">
-                            Magnolia (Çilekli)
+                          <p className="text-xs font-bold text-slate-800 truncate">
+                            Çilekli Magnolia
                           </p>
-                          <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-red-100 text-red-700">
+                          <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-red-100 text-red-700 shrink-0">
                             TÜKENDİ
                           </span>
                         </div>
-                        <p className="text-[10px] text-slate-500">
-                          Günlük taze sütlü tatlı
+                        <p className="text-[10px] text-slate-500 line-clamp-1">
+                          Günlük taze sütlü vanilya kreması
                         </p>
                       </div>
                       <span className="text-xs font-bold text-slate-400 line-through shrink-0">
-                        130 ₺
+                        150 ₺
                       </span>
                     </div>
                   </div>
+
+                  {/* Telefon Altı Canlı Örnek Menü Butonu */}
+                  <div className="p-3 bg-slate-50 border-t border-slate-100">
+                    <Link
+                      href="/menu"
+                      className="w-full py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-orange-600 text-white text-xs font-extrabold flex items-center justify-center gap-2 transition-colors shadow-xs"
+                    >
+                      <Eye className="w-3.5 h-3.5 text-orange-400" />
+                      <span>Canlı Örnek Menüyü İncele (/menu)</span>
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </Link>
+                  </div>
                 </div>
 
-                {/* Sağ Altta Öne Çıkan Mini Masa Kartı Rozeti */}
-                <div className="hidden sm:flex absolute -bottom-5 -left-8 bg-white rounded-2xl border border-slate-200/90 shadow-xl p-3.5 items-center gap-3">
-                  <div className="w-11 h-11 rounded-xl bg-slate-900 text-white flex items-center justify-center shrink-0">
-                    <QrCode className="w-6 h-6 text-orange-400" />
+                {/* Sol Altta Öne Çıkan Mini Masa Kartı Rozeti */}
+                <div className="hidden sm:flex absolute -bottom-4 -left-7 bg-white rounded-2xl border border-slate-200/90 shadow-xl p-3 items-center gap-2.5">
+                  <div className="w-10 h-10 rounded-xl bg-slate-900 text-white flex items-center justify-center shrink-0">
+                    <QrCode className="w-5 h-5 text-orange-400" />
                   </div>
                   <div className="text-left">
                     <p className="text-xs font-extrabold text-slate-900">
                       Baskıya Hazır Masa Kartı
                     </p>
                     <p className="text-[11px] text-slate-500">
-                      A5 / A6 PNG & PDF Çıktı
+                      A5 / A6 PNG &amp; PDF Çıktı
                     </p>
                   </div>
                 </div>
@@ -436,12 +578,12 @@ export default function HomePage() {
                   </span>
                 </div>
                 <h3 className="text-lg font-extrabold text-slate-900">
-                  Hesabını Aç & Linkini Seç
+                  Hesabını Aç &amp; Linkini Seç
                 </h3>
                 <p className="text-sm text-slate-600 leading-relaxed">
                   İşletme adınızı girin, sistem size özel{" "}
-                  <code className="font-mono text-orange-700 font-semibold">
-                    menugt.com/m/isletme-adi
+                  <code className="font-mono text-orange-700 font-semibold break-all">
+                    menugt.mehmetkaban.tr/m/isletme-adi
                   </code>{" "}
                   adresini otomatik oluştursun.
                 </p>
@@ -458,7 +600,7 @@ export default function HomePage() {
                   </span>
                 </div>
                 <h3 className="text-lg font-extrabold text-slate-900">
-                  Ürünlerini & Fiyatlarını Ekle
+                  Ürünlerini &amp; Fiyatlarını Ekle
                 </h3>
                 <p className="text-sm text-slate-600 leading-relaxed">
                   Kategorilerinizi ve yemek fotoğraflarınızı yükleyin. Yüklenen
@@ -478,7 +620,7 @@ export default function HomePage() {
                   </span>
                 </div>
                 <h3 className="text-lg font-extrabold text-slate-900">
-                  QR Masa Kartını İndir & Masaya Koy
+                  QR Masa Kartını İndir &amp; Masaya Koy
                 </h3>
                 <p className="text-sm text-slate-600 leading-relaxed">
                   Üzerinde logonuz, QR kodunuz ve Wi-Fi şifreniz bulunan şık A5
@@ -493,7 +635,10 @@ export default function HomePage() {
         {/* ==================================================================
             3. 3 HAZIR ŞABLON TANITIMI
            ================================================================== */}
-        <section id="sablonlar" className="py-16 sm:py-20 max-w-6xl mx-auto px-4 sm:px-6 space-y-12">
+        <section
+          id="sablonlar"
+          className="py-16 sm:py-20 max-w-6xl mx-auto px-4 sm:px-6 space-y-12"
+        >
           <div className="text-center space-y-3 max-w-2xl mx-auto">
             <span className="text-xs font-bold uppercase tracking-widest text-orange-600">
               Her Mekana Uygun Atmosfer
@@ -524,16 +669,18 @@ export default function HomePage() {
                   <div className="flex items-baseline justify-between gap-2 text-xs">
                     <span className="font-bold text-stone-900">Filtre Kahve</span>
                     <span className="flex-1 border-b border-dotted border-stone-300" />
-                    <span className="font-extrabold text-orange-600">75 ₺</span>
+                    <span className="font-extrabold text-orange-600">125 ₺</span>
                   </div>
                   <div className="flex items-baseline justify-between gap-2 text-xs">
-                    <span className="font-bold text-stone-900">Ev Yapımı Limonata</span>
+                    <span className="font-bold text-stone-900">
+                      Ev Yapımı Limonata
+                    </span>
                     <span className="flex-1 border-b border-dotted border-stone-300" />
-                    <span className="font-extrabold text-orange-600">85 ₺</span>
+                    <span className="font-extrabold text-orange-600">110 ₺</span>
                   </div>
                 </div>
               </div>
-              <div className="p-6 space-y-2">
+              <div className="p-6 space-y-3">
                 <h3 className="text-lg font-extrabold text-slate-900">
                   Minimalist Kafe
                 </h3>
@@ -542,6 +689,13 @@ export default function HomePage() {
                   yapısıyla kahveciler, pastaneler ve çay evleri için ultra hızlı
                   liste görünümü.
                 </p>
+                <Link
+                  href="/menu"
+                  className="inline-flex items-center gap-1 text-xs font-bold text-orange-600 hover:text-orange-700"
+                >
+                  <span>Canlı Demoda Test Et</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </Link>
               </div>
             </div>
 
@@ -558,31 +712,41 @@ export default function HomePage() {
                   </span>
                 </div>
                 <div className="bg-white rounded-2xl border border-orange-200/60 p-3 flex items-center gap-3">
-                  <div className="w-14 h-14 rounded-xl bg-gradient-to-br from-orange-400 to-amber-500 shrink-0 flex items-center justify-center text-white font-bold text-[10px]">
-                    FOTO
-                  </div>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src="https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=160&q=80"
+                    alt="Trüf Mantarlı Smash Burger"
+                    className="w-14 h-14 rounded-xl object-cover shrink-0"
+                  />
                   <div className="flex-1 min-w-0">
                     <p className="text-xs font-bold text-slate-900 truncate">
-                      Odun Ateşinde Pizza
+                      Smash Burger
                     </p>
                     <p className="text-[10px] text-slate-500 truncate">
-                      Mozzarella, taze fesleğen
+                      Çift cheddar, karamelize soğan
                     </p>
                     <span className="inline-block mt-1 px-2 py-0.5 rounded-md bg-orange-600 text-white text-[10px] font-extrabold">
-                      290 ₺
+                      340 ₺
                     </span>
                   </div>
                 </div>
               </div>
-              <div className="p-6 space-y-2">
+              <div className="p-6 space-y-3">
                 <h3 className="text-lg font-extrabold text-slate-900">
                   Görsel Restoran
                 </h3>
                 <p className="text-sm text-slate-600 leading-relaxed">
                   Yemek fotoğraflarının büyük kartlarla ön planda olduğu,
                   tıklandığında tam ekran büyüyen (Lightbox) iştah açıcı restoran
-                  ve burgerci şablonu.
+                  ve lokanta şablonu.
                 </p>
+                <Link
+                  href="/menu"
+                  className="inline-flex items-center gap-1 text-xs font-bold text-orange-600 hover:text-orange-700"
+                >
+                  <span>Canlı Demoda Test Et</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </Link>
               </div>
             </div>
 
@@ -592,7 +756,7 @@ export default function HomePage() {
                 <div className="flex items-center justify-between">
                   <span className="inline-flex items-center gap-1.5 text-xs font-bold text-amber-400 bg-zinc-900 px-3 py-1 rounded-full border border-zinc-800">
                     <Moon className="w-3.5 h-3.5 text-amber-400" />
-                    Gece & Pub
+                    Gece &amp; Pub
                   </span>
                   <span className="text-[11px] font-mono text-zinc-500">
                     dark
@@ -601,26 +765,33 @@ export default function HomePage() {
                 <div className="bg-zinc-900 rounded-2xl border border-zinc-800 p-3.5 flex items-center justify-between">
                   <div>
                     <p className="text-xs font-bold text-zinc-100">
-                      İmza Kokteyl & Atıştırmalık
+                      Çıtır Kajun Sepeti
                     </p>
                     <p className="text-[10px] text-zinc-400">
-                      Narenciye notaları ve buzlu sunum
+                      Elma dilim patates ve dip sos
                     </p>
                   </div>
                   <span className="px-2.5 py-1 rounded-xl border border-amber-500/40 bg-amber-500/10 text-amber-400 font-extrabold text-xs">
-                    320 ₺
+                    245 ₺
                   </span>
                 </div>
               </div>
-              <div className="p-6 space-y-2">
+              <div className="p-6 space-y-3">
                 <h3 className="text-lg font-extrabold text-slate-900">
                   Gece / Pub Teması
                 </h3>
                 <p className="text-sm text-slate-600 leading-relaxed">
                   Loş ışıklı mekanlarda müşterinin gözünü yormayan koyu arka
-                  plan, altın ve neon vurgu renkleriyle pub, lounge ve barlar
-                  için özel atmosfer.
+                  plan, altın ve neon vurgu renkleriyle pub, lounge ve bistro
+                  mekanlar için özel atmosfer.
                 </p>
+                <Link
+                  href="/menu"
+                  className="inline-flex items-center gap-1 text-xs font-bold text-orange-600 hover:text-orange-700"
+                >
+                  <span>Canlı Demoda Test Et</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </Link>
               </div>
             </div>
           </div>
@@ -666,8 +837,8 @@ export default function HomePage() {
                   Baskıya Hazır A5 Masa Kartı
                 </h3>
                 <p className="text-sm text-slate-600 leading-relaxed">
-                  3 farklı tasarım stiliyle (Modern Minimal, Gece & Lüks, Marka
-                  Vurgulu) masa kartınızı yüksek çözünürlüklü PNG veya PDF
+                  3 farklı tasarım stiliyle (Modern Minimal, Gece &amp; Lüks,
+                  Marka Vurgulu) masa kartınızı yüksek çözünürlüklü PNG veya PDF
                   olarak anında indirin.
                 </p>
               </div>
@@ -677,7 +848,7 @@ export default function HomePage() {
                   <Wifi className="w-6 h-6" />
                 </div>
                 <h3 className="text-base font-extrabold text-slate-900">
-                  Wi-Fi & Instagram Entegrasyonu
+                  Wi-Fi &amp; Instagram Entegrasyonu
                 </h3>
                 <p className="text-sm text-slate-600 leading-relaxed">
                   Müşterileriniz garsona Wi-Fi şifresi sormak yerine menünün en
@@ -730,7 +901,203 @@ export default function HomePage() {
         </section>
 
         {/* ==================================================================
-            5. ALT ÇAĞRI ALANI (BOTTOM CTA BANNER)
+            5. ŞEFFAF KULLANIM SINIRLARI & ÜCRETSİZ BAŞLANGIÇ PAKETİ ÖZETİ
+           ================================================================== */}
+        <section
+          id="ucretsiz-paket"
+          className="py-16 sm:py-20 bg-gradient-to-b from-slate-50 to-white border-t border-slate-200/70"
+        >
+          <div className="max-w-5xl mx-auto px-4 sm:px-6 space-y-10">
+            <div className="text-center space-y-3 max-w-2xl mx-auto">
+              <span className="text-xs font-bold uppercase tracking-widest text-emerald-700 bg-emerald-100 px-3 py-1 rounded-full">
+                Gizli Ücret Yok &bull; Kredi Kartı Gerekmez
+              </span>
+              <h2 className="text-2xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
+                Ücretsiz Başlangıç Paketi Neler Sunuyor?
+              </h2>
+              <p className="text-sm sm:text-base text-slate-600">
+                Bir kafe, restoran veya lokantanın ihtiyaç duyduğu tüm temel
+                dijital menü ve masa kartı araçları şeffaf limitlerle tamamen
+                ücretsizdir.
+              </p>
+            </div>
+
+            <div className="bg-white rounded-[32px] border-2 border-orange-200/90 shadow-xl shadow-orange-950/5 p-6 sm:p-10">
+              <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 border-b border-slate-100 pb-6">
+                <div className="space-y-1">
+                  <div className="inline-flex items-center gap-2 text-xs font-bold text-orange-600 uppercase tracking-wider">
+                    <Sparkles className="w-4 h-4" />
+                    <span>Esnaf Dostu Başlangıç Paketi</span>
+                  </div>
+                  <h3 className="text-2xl font-extrabold text-slate-900">
+                    Tüm Temel Özellikler Dahil
+                  </h3>
+                </div>
+
+                <div className="flex items-baseline gap-2">
+                  <span className="text-4xl sm:text-5xl font-extrabold text-slate-900">
+                    0 ₺
+                  </span>
+                  <span className="text-xs font-semibold text-slate-500">
+                    / Süresiz Ücretsiz
+                  </span>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 py-7">
+                <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200/70 flex items-start gap-3">
+                  <div className="p-2 rounded-xl bg-orange-100 text-orange-600 shrink-0">
+                    <Layers className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <p className="font-extrabold text-sm text-slate-900">
+                      15 Kategori Hakkı
+                    </p>
+                    <p className="text-xs text-slate-500 mt-0.5">
+                      Sıcak kahvelerden tatlılara tüm başlıklarınızı sıralayın
+                    </p>
+                  </div>
+                </div>
+
+                <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200/70 flex items-start gap-3">
+                  <div className="p-2 rounded-xl bg-orange-100 text-orange-600 shrink-0">
+                    <Package className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <p className="font-extrabold text-sm text-slate-900">
+                      100 Ürün Kapasitesi
+                    </p>
+                    <p className="text-xs text-slate-500 mt-0.5">
+                      Fotoğraflı, açıklamalı ve anlık stok şalterli 100 ürün
+                    </p>
+                  </div>
+                </div>
+
+                <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200/70 flex items-start gap-3">
+                  <div className="p-2 rounded-xl bg-orange-100 text-orange-600 shrink-0">
+                    <LayoutGrid className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <p className="font-extrabold text-sm text-slate-900">
+                      3 Farklı Menü Teması
+                    </p>
+                    <p className="text-xs text-slate-500 mt-0.5">
+                      Minimalist Kafe, Görsel Restoran ve Gece/Pub şablonları
+                    </p>
+                  </div>
+                </div>
+
+                <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200/70 flex items-start gap-3">
+                  <div className="p-2 rounded-xl bg-orange-100 text-orange-600 shrink-0">
+                    <ImageIcon className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <p className="font-extrabold text-sm text-slate-900">
+                      Otomatik WebP Sıkıştırma
+                    </p>
+                    <p className="text-xs text-slate-500 mt-0.5">
+                      Büyük fotoğraflar otomatik ~400 KB WebP formatına küçültülür
+                    </p>
+                  </div>
+                </div>
+
+                <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200/70 flex items-start gap-3">
+                  <div className="p-2 rounded-xl bg-orange-100 text-orange-600 shrink-0">
+                    <Printer className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <p className="font-extrabold text-sm text-slate-900">
+                      3 Stilde A5 QR Masa Kartı
+                    </p>
+                    <p className="text-xs text-slate-500 mt-0.5">
+                      Baskıya hazır yüksek çözünürlüklü PNG, SVG ve PDF çıktı
+                    </p>
+                  </div>
+                </div>
+
+                <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200/70 flex items-start gap-3">
+                  <div className="p-2 rounded-xl bg-orange-100 text-orange-600 shrink-0">
+                    <Wifi className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <p className="font-extrabold text-sm text-slate-900">
+                      Wi-Fi &amp; Sosyal Medya
+                    </p>
+                    <p className="text-xs text-slate-500 mt-0.5">
+                      Tek tıkla Wi-Fi şifresi kopyalama ve Instagram bağlantısı
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <div className="pt-4 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-4">
+                <p className="text-xs sm:text-sm text-slate-600">
+                  Kurulum sadece 2 dakika sürer. İstediğiniz zaman{" "}
+                  <Link
+                    href="/menu"
+                    className="text-orange-600 font-bold hover:underline"
+                  >
+                    canlı örnek menüyü
+                  </Link>{" "}
+                  inceleyebilirsiniz.
+                </p>
+
+                <Link
+                  href="/login?tab=register"
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-2xl bg-orange-600 hover:bg-orange-700 text-white font-bold text-sm shadow-md shadow-orange-600/20 transition-all shrink-0"
+                >
+                  <span>Hemen Ücretsiz Hesap Aç</span>
+                  <ArrowRight className="w-4 h-4" />
+                </Link>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* ==================================================================
+            6. SIKÇA SORULAN SORULAR (SSS / FAQ)
+           ================================================================== */}
+        <section
+          id="sss"
+          className="py-16 sm:py-20 bg-white border-t border-slate-200/70"
+        >
+          <div className="max-w-4xl mx-auto px-4 sm:px-6 space-y-10">
+            <div className="text-center space-y-3">
+              <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest text-orange-600">
+                <HelpCircle className="w-4 h-4" />
+                <span>Merak Edilenler</span>
+              </span>
+              <h2 className="text-2xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
+                Sıkça Sorulan Sorular
+              </h2>
+              <p className="text-sm sm:text-base text-slate-600 max-w-xl mx-auto">
+                Dijital QR menü kurulumu, fiyat güncelleme ve masa kartı baskısı
+                hakkında en çok sorulan sorular.
+              </p>
+            </div>
+
+            <div className="space-y-3.5">
+              {FAQ_ITEMS.map((item, idx) => (
+                <details
+                  key={idx}
+                  open={idx === 0}
+                  className="group rounded-2xl border border-slate-200/90 bg-slate-50/70 open:bg-white open:shadow-sm transition-all"
+                >
+                  <summary className="list-none cursor-pointer px-5 py-4 sm:px-6 sm:py-5 flex items-center justify-between gap-4 font-extrabold text-sm sm:text-base text-slate-900 select-none">
+                    <span>{item.question}</span>
+                    <ChevronDown className="w-5 h-5 text-orange-600 shrink-0 transition-transform duration-200 group-open:rotate-180" />
+                  </summary>
+                  <div className="px-5 pb-5 sm:px-6 sm:pb-6 pt-1 text-xs sm:text-sm text-slate-600 leading-relaxed border-t border-slate-100">
+                    {item.answer}
+                  </div>
+                </details>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* ==================================================================
+            7. ALT ÇAĞRI ALANI (BOTTOM CTA BANNER)
            ================================================================== */}
         <section className="py-16 px-4 sm:px-6">
           <div className="max-w-5xl mx-auto rounded-[32px] bg-slate-900 text-white p-8 sm:p-12 text-center space-y-6 relative overflow-hidden shadow-xl">
@@ -755,12 +1122,11 @@ export default function HomePage() {
                   <ArrowRight className="w-5 h-5" />
                 </Link>
                 <Link
-                  href="/dashboard"
-                  prefetch={false}
+                  href="/menu"
                   className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-4 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/15 text-white font-bold text-sm sm:text-base transition-all"
                 >
-                  <LayoutDashboard className="w-4 h-4" />
-                  <span>Yönetim Paneline Git</span>
+                  <Eye className="w-4 h-4 text-orange-400" />
+                  <span>Örnek Menüyü İncele</span>
                 </Link>
               </div>
             </div>
@@ -783,13 +1149,22 @@ export default function HomePage() {
             <span>&bull; Hızlı Dijital QR Menü Platformu</span>
           </div>
 
-          <div className="flex items-center gap-5 font-medium">
-            <a href="#nasil-calisir" className="hover:text-orange-600">
-              Nasıl Çalışır?
+          <div className="flex flex-wrap items-center justify-center gap-5 font-medium">
+            <Link href="/menu" className="hover:text-orange-600">
+              Örnek Menü
+            </Link>
+            <a href="#ucretsiz-paket" className="hover:text-orange-600">
+              Ücretsiz Paket
             </a>
-            <a href="#sablonlar" className="hover:text-orange-600">
-              Şablonlar
+            <a href="#sss" className="hover:text-orange-600">
+              SSS
             </a>
+            <Link href="/gizlilik" className="hover:text-orange-600">
+              KVKK &amp; Gizlilik
+            </Link>
+            <Link href="/kullanim-kosullari" className="hover:text-orange-600">
+              Kullanım Koşulları
+            </Link>
             <Link href="/login" className="hover:text-orange-600">
               İşletme Girişi
             </Link>

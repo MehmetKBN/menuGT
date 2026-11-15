@@ -41,7 +41,7 @@ export default function QrCodeTab({
   const accentColor = business.theme_color || "#EA580C";
   const hasWifi = Boolean(business.wifi_name || business.wifi_password);
 
-  const [origin, setOrigin] = useState<string>("https://menugt.com");
+  const [origin, setOrigin] = useState<string>("https://menugt.mehmetkaban.tr");
   const [copiedUrl, setCopiedUrl] = useState(false);
 
   // Masa kartı & QR özelleştirme state'leri

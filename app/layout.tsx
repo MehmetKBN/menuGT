@@ -13,28 +13,34 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://menugt.mehmetkaban.tr"),
   title: {
-    default: "menuGT | Kafe ve Restoranlar İçin Hızlı QR Menü Oluşturucu",
+    default: "menuGT | Ücretsiz Kafe ve Restoran QR Menü Oluşturma Sistemi",
     template: "%s | menuGT",
   },
   description:
-    "Kafe, restoran, lokanta ve pub işletmeleri için teknik bilgi gerektirmeyen, dakikalar içinde kurulan mobil uyumlu dijital QR menü ve baskıya hazır masa kartı platformu.",
+    "Kafe, restoran, lokanta ve pub işletmeleri için teknik bilgi gerektirmeyen, dakikalar içinde kurulan ücretsiz dijital QR menü ve baskıya hazır A5 masa kartı platformu.",
   keywords: [
-    "dijital menü",
-    "qr menü",
-    "kafe qr menü",
-    "restoran menü oluşturucu",
-    "ücretsiz qr menü",
-    "masa kartı qr",
     "menuGT",
+    "ücretsiz qr menü",
+    "dijital menü oluşturucu",
+    "kafe qr menü",
+    "restoran qr menü sistemi",
+    "masa kartı qr kod",
+    "karekod menü yapma",
+    "dijital fiyat listesi",
   ],
+  alternates: {
+    canonical: "https://menugt.mehmetkaban.tr",
+  },
   openGraph: {
-    title: "menuGT | Kafe ve Restoranlar İçin Hızlı QR Menü Oluşturucu",
+    title: "menuGT | Ücretsiz Kafe ve Restoran QR Menü Oluşturma Sistemi",
     description:
-      "Dakikalar içinde işletmenizin dijital QR menüsünü oluşturun, baskıya hazır masa kartınızı hemen indirin.",
-    type: "website",
-    locale: "tr_TR",
+      "Dakikalar içinde işletmenizin dijital QR menüsünü oluşturun, 3 farklı şablondan birini seçin ve baskıya hazır A5 masa kartınızı hemen indirin.",
+    url: "https://menugt.mehmetkaban.tr",
     siteName: "menuGT",
+    locale: "tr_TR",
+    type: "website",
   },
 };
 

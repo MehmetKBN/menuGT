@@ -52,7 +52,7 @@ function translateAuthError(message: string, code?: string, status?: number): st
     return "E-posta adresiniz henüz doğrulanmamış. Lütfen gelen kutunuzu kontrol edin veya yeni bir doğrulama bağlantısı gönderin.";
   }
   if (lower.includes("password should be at least")) {
-    return "Şifreniz en az 6 karakter uzunluğunda olmalıdır.";
+    return "Şifreniz en az 8 karakter uzunluğunda olmalıdır.";
   }
   if (
     lower.includes("unable to validate email address") ||
@@ -241,8 +241,19 @@ export default function LoginForm() {
       return;
     }
 
-    if (password.length < 6) {
-      setErrorMessage("Şifreniz en az 6 karakter olmalıdır.");
+    if (mode === "register") {
+      if (password.length < 8) {
+        setErrorMessage("Güvenliğiniz için şifreniz en az 8 karakter olmalıdır.");
+        return;
+      }
+      if (!/[a-zA-ZçğıöşüÇĞİÖŞÜ]/.test(password) || !/[0-9]/.test(password)) {
+        setErrorMessage(
+          "Şifreniz en az 1 harf ve 1 rakam içermelidir (Örn: Kahve2026)."
+        );
+        return;
+      }
+    } else if (password.length < 6) {
+      setErrorMessage("Lütfen geçerli şifrenizi girin.");
       return;
     }
 
@@ -618,13 +629,17 @@ export default function LoginForm() {
                       id="password"
                       type={showPassword ? "text" : "password"}
                       required
-                      minLength={6}
+                      minLength={mode === "register" ? 8 : 6}
                       autoComplete={
                         mode === "login" ? "current-password" : "new-password"
                       }
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
-                      placeholder="En az 6 karakter"
+                      placeholder={
+                        mode === "register"
+                          ? "En az 8 karakter (harf ve rakam)"
+                          : "Şifrenizi girin"
+                      }
                       className="w-full pl-10 pr-10 py-2.5 rounded-xl border border-slate-200 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-600 transition-all"
                     />
                     <button
@@ -669,6 +684,25 @@ export default function LoginForm() {
                     </>
                   )}
                 </button>
+                {mode === "register" && (
+                  <p className="text-[11px] text-slate-500 leading-relaxed text-center">
+                    Hesap oluşturarak{" "}
+                    <Link
+                      href="/kullanim-kosullari"
+                      className="text-orange-600 hover:underline font-medium"
+                    >
+                      Kullanım Koşulları
+                    </Link>{" "}
+                    ve{" "}
+                    <Link
+                      href="/gizlilik"
+                      className="text-orange-600 hover:underline font-medium"
+                    >
+                      KVKK &amp; Gizlilik Politikası
+                    </Link>{" "}
+                    metinlerini kabul etmiş olursunuz.
+                  </p>
+                )}
               </form>
 
               {/* Ayırıcı */}
@@ -717,8 +751,19 @@ export default function LoginForm() {
       </div>
 
       {/* Alt Bilgi */}
-      <div className="text-center text-xs text-slate-400 pb-2">
-        menuGT &bull; Güvenli İşletme Girişi
+      <div className="text-center text-xs text-slate-400 pb-2 space-x-2">
+        <span>menuGT &bull; Güvenli İşletme Girişi</span>
+        <span>&bull;</span>
+        <Link href="/gizlilik" className="hover:text-slate-600 underline">
+          KVKK &amp; Gizlilik
+        </Link>
+        <span>&bull;</span>
+        <Link
+          href="/kullanim-kosullari"
+          className="hover:text-slate-600 underline"
+        >
+          Kullanım Koşulları
+        </Link>
       </div>
     </div>
   );
