@@ -2,6 +2,7 @@ import { Suspense, cache } from "react";
 import Link from "next/link";
 import { createClient } from "@/utils/supabase/server";
 import LogoutButton from "@/app/dashboard/LogoutButton";
+import BrandLogo from "@/components/BrandLogo";
 import {
   QrCode,
   CheckCircle2,
@@ -256,7 +257,7 @@ export default function HomePage() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-orange-50/60 via-white to-slate-50 flex flex-col justify-between text-slate-900">
+    <div className="min-h-screen bg-gradient-to-b from-[#FFF7ED] via-white to-slate-50 flex flex-col justify-between text-slate-900">
       {/* Yapısal Veri (JSON-LD: SoftwareApplication & FAQPage) */}
       <script
         type="application/ld+json"
@@ -280,14 +281,13 @@ export default function HomePage() {
             <Link
               href="/"
               aria-label="menuGT Ana Sayfa"
-              className="flex items-center gap-2 shrink-0"
+              className="flex items-center shrink-0"
             >
-              <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-orange-600 flex items-center justify-center text-white shadow-sm shadow-orange-600/25 shrink-0">
-                <QrCode className="w-5 h-5" />
-              </div>
-              <span className="font-extrabold text-lg sm:text-xl tracking-tight text-slate-900">
-                menu<span className="text-orange-600">GT</span>
-              </span>
+              <BrandLogo
+                variant="light"
+                height={36}
+                className="h-8 sm:h-9 w-auto"
+              />
             </Link>
 
             <nav className="hidden md:flex items-center gap-5 text-sm font-semibold text-slate-600">
@@ -343,8 +343,8 @@ export default function HomePage() {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
             {/* Sol: Değer Önerisi ve Aksiyon Butonları */}
             <div className="lg:col-span-7 text-center lg:text-left space-y-6">
-              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-orange-100/90 text-orange-800 text-xs font-bold">
-                <Sparkles className="w-3.5 h-3.5 text-orange-600" />
+              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-orange-100 text-orange-900 border border-orange-200/80 text-xs font-bold">
+                <Sparkles className="w-3.5 h-3.5 text-orange-600 shrink-0" />
                 <span>Kafe, Restoran, Lokanta ve Pub İşletmeleri İçin</span>
               </div>
 
@@ -354,11 +354,12 @@ export default function HomePage() {
                 Yayınlayın.
               </h1>
 
-              <p className="text-base sm:text-lg text-slate-600 max-w-2xl mx-auto lg:mx-0 leading-relaxed">
-                <strong>menuGT</strong> ile matbaa masrafına ve eskiyen kağıt
-                menülere son verin. Fiyatları saniyeler içinde telefonunuzdan
-                güncelleyin, tükenen ürünleri tek şalterle gizleyin ve baskıya
-                hazır A5 QR masa kartınızı hemen indirin.
+              <p className="text-base sm:text-lg text-slate-700 font-medium max-w-2xl mx-auto lg:mx-0 leading-relaxed">
+                <strong className="font-extrabold text-slate-900">menuGT</strong>{" "}
+                ile matbaa masrafına ve eskiyen kağıt menülere son verin.
+                Fiyatları saniyeler içinde telefonunuzdan güncelleyin, tükenen
+                ürünleri tek şalterle gizleyin ve baskıya hazır A5 QR masa
+                kartınızı hemen indirin.
               </p>
 
               {/* Oturum Duyarlı Hero Butonları */}
@@ -371,17 +372,17 @@ export default function HomePage() {
               </Suspense>
 
               {/* Güven Rozetleri */}
-              <div className="pt-2 flex flex-wrap items-center justify-center lg:justify-start gap-x-6 gap-y-2 text-xs sm:text-sm font-medium text-slate-500">
-                <span className="inline-flex items-center gap-1.5">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+              <div className="pt-2 flex flex-wrap items-center justify-center lg:justify-start gap-x-5 gap-y-2.5 text-xs sm:text-sm font-bold text-slate-800">
+                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-slate-200/90 shadow-2xs">
+                  <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
                   15 Kategori &amp; 100 Ürün Ücretsiz
                 </span>
-                <span className="inline-flex items-center gap-1.5">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-slate-200/90 shadow-2xs">
+                  <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
                   Baskıya Hazır A5 Masa Kartı
                 </span>
-                <span className="inline-flex items-center gap-1.5">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-slate-200/90 shadow-2xs">
+                  <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
                   Anında Fiyat Güncelleme
                 </span>
               </div>
@@ -390,9 +391,24 @@ export default function HomePage() {
             {/* Sağ: Gerçekçi Canlı Telefon Önizlemesi (/menu Bağlantılı) */}
             <div className="lg:col-span-5 relative flex flex-col items-center">
               {/* Arka Plan Dekoratif Işıma */}
-              <div className="absolute -inset-4 bg-gradient-to-tr from-orange-200/50 via-amber-100/40 to-transparent rounded-full blur-2xl pointer-events-none" />
+              <div className="absolute -inset-4 bg-gradient-to-tr from-orange-200/40 via-amber-100/30 to-transparent rounded-full blur-2xl pointer-events-none" />
 
-              <div className="relative w-full max-w-[350px]">
+              <div className="relative w-full max-w-[350px] space-y-4">
+                {/* Sağ Üstte Yüzen (Hiçbir Butonla Çakışmayan) Masa Kartı Rozeti */}
+                <div className="hidden sm:flex absolute -top-5 -right-4 z-20 bg-white rounded-2xl border border-slate-200 shadow-xl px-3.5 py-2.5 items-center gap-2.5">
+                  <div className="w-9 h-9 rounded-xl bg-slate-900 text-white flex items-center justify-center shrink-0">
+                    <QrCode className="w-5 h-5 text-orange-400" />
+                  </div>
+                  <div className="text-left whitespace-nowrap">
+                    <p className="text-xs font-extrabold text-slate-900">
+                      Baskıya Hazır Masa Kartı
+                    </p>
+                    <p className="text-[10px] font-semibold text-slate-500">
+                      A5 / A6 PNG &amp; PDF Çıktı
+                    </p>
+                  </div>
+                </div>
+
                 {/* Telefon Çerçevesi (Gerçek Ekran Görüntüsü Görünümü) */}
                 <div className="bg-white rounded-[38px] border-[7px] border-slate-900 shadow-2xl overflow-hidden">
                   {/* Üst Kamera Çentiği & Vurgu Barı */}
@@ -408,13 +424,13 @@ export default function HomePage() {
                       <img
                         src="https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?auto=format&fit=crop&w=200&q=80"
                         alt="Aroma Artisan Cafe & Bistro Logo"
-                        className="w-12 h-12 rounded-2xl object-cover border border-stone-200 shadow-2xs shrink-0"
+                        className="w-11 h-11 rounded-2xl object-cover border border-stone-200 shadow-2xs shrink-0"
                       />
-                      <div className="min-w-0">
-                        <p className="font-extrabold text-sm text-slate-900 truncate">
+                      <div className="min-w-0 flex-1">
+                        <p className="font-extrabold text-[13px] sm:text-sm text-slate-900 leading-tight">
                           Aroma Artisan Cafe &amp; Bistro
                         </p>
-                        <p className="text-[11px] text-slate-500 flex items-center gap-1">
+                        <p className="text-[11px] text-slate-500 flex items-center gap-1 mt-0.5">
                           <Clock className="w-3 h-3 text-orange-600 shrink-0" />
                           <span>08:00 - 23:30 &bull; Wi-Fi Aktif</span>
                         </p>
@@ -512,34 +528,17 @@ export default function HomePage() {
                       </span>
                     </div>
                   </div>
-
-                  {/* Telefon Altı Canlı Örnek Menü Butonu */}
-                  <div className="p-3 bg-slate-50 border-t border-slate-100">
-                    <Link
-                      href="/menu"
-                      className="w-full py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-orange-600 text-white text-xs font-extrabold flex items-center justify-center gap-2 transition-colors shadow-xs"
-                    >
-                      <Eye className="w-3.5 h-3.5 text-orange-400" />
-                      <span>Canlı Örnek Menüyü İncele (/menu)</span>
-                      <ArrowRight className="w-3.5 h-3.5" />
-                    </Link>
-                  </div>
                 </div>
 
-                {/* Sol Altta Öne Çıkan Mini Masa Kartı Rozeti */}
-                <div className="hidden sm:flex absolute -bottom-4 -left-7 bg-white rounded-2xl border border-slate-200/90 shadow-xl p-3 items-center gap-2.5">
-                  <div className="w-10 h-10 rounded-xl bg-slate-900 text-white flex items-center justify-center shrink-0">
-                    <QrCode className="w-5 h-5 text-orange-400" />
-                  </div>
-                  <div className="text-left">
-                    <p className="text-xs font-extrabold text-slate-900">
-                      Baskıya Hazır Masa Kartı
-                    </p>
-                    <p className="text-[11px] text-slate-500">
-                      A5 / A6 PNG &amp; PDF Çıktı
-                    </p>
-                  </div>
-                </div>
+                {/* Telefonun Altında Bağımsız, Ferah ve Tam Görünür Canlı Demo Butonu */}
+                <Link
+                  href="/menu"
+                  className="w-full py-3.5 px-5 rounded-2xl bg-slate-900 hover:bg-orange-600 text-white text-xs sm:text-sm font-extrabold flex items-center justify-center gap-2 transition-all shadow-lg shadow-slate-900/15"
+                >
+                  <Eye className="w-4 h-4 text-orange-400 shrink-0" />
+                  <span>Canlı Örnek Menüyü İncele (/menu)</span>
+                  <ArrowRight className="w-4 h-4 shrink-0" />
+                </Link>
               </div>
             </div>
           </div>
@@ -1139,13 +1138,10 @@ export default function HomePage() {
          ==================================================================== */}
       <footer className="border-t border-slate-200/80 bg-white py-8 px-4 sm:px-6">
         <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
-          <div className="flex items-center gap-2">
-            <div className="w-7 h-7 rounded-lg bg-orange-600 flex items-center justify-center text-white">
-              <QrCode className="w-4 h-4" />
-            </div>
-            <span className="font-bold text-sm text-slate-900">
-              menu<span className="text-orange-600">GT</span>
-            </span>
+          <div className="flex items-center gap-2.5">
+            <Link href="/" aria-label="menuGT Ana Sayfa" className="shrink-0">
+              <BrandLogo variant="light" height={28} className="h-7 w-auto" />
+            </Link>
             <span>&bull; Hızlı Dijital QR Menü Platformu</span>
           </div>
 

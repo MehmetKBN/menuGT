@@ -4,6 +4,7 @@ import { useState, useEffect, useRef } from "react";
 import { QRCodeCanvas, QRCodeSVG } from "qrcode.react";
 import { toPng } from "html-to-image";
 import { Business } from "@/types/database";
+import BrandLogo from "@/components/BrandLogo";
 import {
   QrCode,
   Copy,
@@ -787,16 +788,12 @@ export default function QrCodeTab({
                           {renderWifiPill("light")}
 
                           <div className="inline-flex items-center gap-1.5 text-[10px] font-medium text-stone-400 tracking-wide">
-                            <span
-                              className="w-1.5 h-1.5 rounded-full"
-                              style={{ backgroundColor: accentColor }}
+                            <BrandLogo
+                              variant="light"
+                              height={15}
+                              className="h-[15px] w-auto opacity-85"
                             />
-                            <span>
-                              <strong className="font-bold text-stone-600">
-                                menuGT
-                              </strong>{" "}
-                              ile oluşturuldu
-                            </span>
+                            <span>ile oluşturuldu</span>
                           </div>
                         </div>
                       </div>
@@ -871,17 +868,13 @@ export default function QrCodeTab({
                         <div className="w-full flex flex-col items-center space-y-3">
                           {renderWifiPill("dark")}
 
-                          <div className="inline-flex items-center gap-1.5 text-[10px] font-medium text-zinc-500 tracking-wide">
-                            <span
-                              className="w-1.5 h-1.5 rounded-full"
-                              style={{ backgroundColor: accentColor }}
+                          <div className="inline-flex items-center gap-1.5 text-[10px] font-medium text-zinc-400 tracking-wide">
+                            <BrandLogo
+                              variant="dark"
+                              height={15}
+                              className="h-[15px] w-auto opacity-90"
                             />
-                            <span>
-                              <strong className="font-bold text-zinc-300">
-                                menuGT
-                              </strong>{" "}
-                              ile oluşturuldu
-                            </span>
+                            <span>ile oluşturuldu</span>
                           </div>
                         </div>
                       </div>
@@ -954,16 +947,12 @@ export default function QrCodeTab({
                           {renderWifiPill("light")}
 
                           <div className="inline-flex items-center gap-1.5 text-[10px] font-medium text-slate-400 tracking-wide">
-                            <span
-                              className="w-1.5 h-1.5 rounded-full"
-                              style={{ backgroundColor: accentColor }}
+                            <BrandLogo
+                              variant="light"
+                              height={15}
+                              className="h-[15px] w-auto opacity-85"
                             />
-                            <span>
-                              <strong className="font-bold text-slate-600">
-                                menuGT
-                              </strong>{" "}
-                              ile oluşturuldu
-                            </span>
+                            <span>ile oluşturuldu</span>
                           </div>
                         </div>
                       </div>

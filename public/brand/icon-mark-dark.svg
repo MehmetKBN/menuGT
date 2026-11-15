@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="100%" height="100%" fill="none">
+  <rect width="96" height="96" rx="22" fill="#09090B" />
+  <g transform="translate(8, 8)">
+    <g stroke="#FFFFFF" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M 6 22 V 16 A 10 10 0 0 1 16 6 H 22" />
+      <path d="M 58 6 H 64 A 10 10 0 0 1 74 16 V 22" />
+      <path d="M 6 58 V 64 A 10 10 0 0 0 16 74 H 22" />
+    </g>
+    <path d="M 58 74 H 64 A 10 10 0 0 0 74 64 V 58" stroke="#F97316" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" />
+    <rect x="14" y="14" width="27" height="27" rx="7" fill="#FFFFFF" />
+    <rect x="21.5" y="21.5" width="12" height="12" rx="3.5" fill="#F97316" />
+    <rect x="46" y="14" width="20" height="27" rx="6.5" fill="#F97316" />
+    <path d="M 51.5 24 H 60.5 M 51.5 31 H 57" stroke="#09090B" stroke-width="3" stroke-linecap="round" />
+    <rect x="14" y="46" width="19" height="20" rx="6" fill="#FFFFFF" />
+    <rect x="20" y="52.5" width="7" height="7" rx="2.2" fill="#09090B" />
+    <rect x="38" y="46" width="28" height="20" rx="6" fill="#FFFFFF" />
+    <path d="M 44.5 56 H 53.5" stroke="#09090B" stroke-width="3.2" stroke-linecap="round" />
+    <circle cx="59.5" cy="56" r="2.6" fill="#F97316" />
+  </g>
+</svg>

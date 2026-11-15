@@ -1,0 +1,26 @@
+{
+  "name": "menuGT - Dijital QR Menü Platformu",
+  "short_name": "menuGT",
+  "description": "Kafe, restoran ve publar için komisyonsuz yeni nesil dijital QR menü ve baskıya hazır masa kartı platformu.",
+  "start_url": "/",
+  "icons": [
+    {
+      "src": "/android-chrome-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/android-chrome-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ],
+  "theme_color": "#F97316",
+  "background_color": "#09090B",
+  "display": "standalone"
+}

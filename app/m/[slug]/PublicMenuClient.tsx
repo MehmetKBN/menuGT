@@ -1,8 +1,9 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import Link from "next/link";
 import { Business, Category, Product } from "@/types/database";
+import BrandLogo from "@/components/BrandLogo";
 import {
   Wifi,
   Clock,
@@ -11,7 +12,6 @@ import {
   X,
   Copy,
   Check,
-  QrCode,
   UtensilsCrossed,
   ZoomIn,
 } from "lucide-react";
@@ -20,12 +20,14 @@ interface PublicMenuClientProps {
   business: Business;
   categories: Category[];
   products: Product[];
+  stickyTopClass?: string;
 }
 
 export default function PublicMenuClient({
   business,
   categories,
   products,
+  stickyTopClass = "top-0",
 }: PublicMenuClientProps) {
   const accentColor = business.theme_color || "#EA580C";
   const currency = business.currency || "₺";
@@ -41,6 +43,21 @@ export default function PublicMenuClient({
   const [isWifiModalOpen, setIsWifiModalOpen] = useState(false);
   const [copiedWifi, setCopiedWifi] = useState(false);
   const [lightboxProduct, setLightboxProduct] = useState<Product | null>(null);
+
+  // Klavyeden Escape tuşuna basıldığında açık olan modalları kapat
+  useEffect(() => {
+    if (!isWifiModalOpen && !lightboxProduct) return;
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setIsWifiModalOpen(false);
+        setLightboxProduct(null);
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [isWifiModalOpen, lightboxProduct]);
 
   // Sadece ürünü olan veya aktif olan kategorileri sıralı hazırla
   const visibleCategories = useMemo(() => {
@@ -67,9 +84,16 @@ export default function PublicMenuClient({
     }
     const element = document.getElementById(`category-section-${catId}`);
     if (element) {
-      const yOffset = -72;
+      const navEl = document.querySelector(
+        'nav[aria-label="Menü Kategorileri"]'
+      ) as HTMLElement | null;
+      const computedStickyTop = navEl
+        ? parseFloat(window.getComputedStyle(navEl).top) || 0
+        : 0;
+      const navHeight = navEl ? navEl.offsetHeight : 56;
+      const yOffset = -(computedStickyTop + navHeight + 16);
       const y =
-        element.getBoundingClientRect().top + window.pageYOffset + yOffset;
+        element.getBoundingClientRect().top + window.scrollY + yOffset;
       window.scrollTo({ top: y, behavior: "smooth" });
     }
   };
@@ -179,7 +203,7 @@ export default function PublicMenuClient({
               {/* İşletme Adı ve Çalışma Saatleri */}
               <div className="min-w-0 flex-1 space-y-1">
                 <h1
-                  className={`text-xl sm:text-2xl font-extrabold tracking-tight leading-snug truncate ${
+                  className={`text-lg sm:text-xl font-extrabold tracking-tight leading-snug line-clamp-2 ${
                     isDark ? "text-white" : "text-slate-900"
                   }`}
                 >
@@ -282,12 +306,13 @@ export default function PublicMenuClient({
           </header>
 
           {/* ==================================================================
-              2. YAPIŞKAN (STICKY) YATAY KATEGORİ BARI
+              2. YAPIŞKAN (STICKY) KATEGORİ BARI
+              Mobilde yumuşak yatay kaydırma, tablet/masaüstünde sarma (wrap)
              ================================================================== */}
           {visibleCategories.length > 0 && (
             <nav
               aria-label="Menü Kategorileri"
-              className={`sticky top-0 z-20 border-b backdrop-blur-md ${
+              className={`sticky ${stickyTopClass} z-20 border-b backdrop-blur-md transition-[top] duration-150 ${
                 isDark
                   ? "bg-zinc-950/90 border-zinc-800/90"
                   : isMinimal
@@ -295,7 +320,7 @@ export default function PublicMenuClient({
                   : "bg-white/95 border-slate-200/80"
               }`}
             >
-              <div className="flex items-center gap-2 overflow-x-auto px-4 py-2.5 no-scrollbar">
+              <div className="flex items-center gap-2 overflow-x-auto sm:flex-wrap sm:overflow-visible px-4 pr-8 sm:pr-4 py-2.5 no-scrollbar scroll-smooth">
                 <button
                   type="button"
                   onClick={() => handleCategorySelect("all")}
@@ -647,20 +672,14 @@ export default function PublicMenuClient({
         >
           <Link
             href="/"
-            className="inline-flex items-center gap-1.5 text-xs font-medium hover:opacity-80 transition-opacity"
+            className="inline-flex items-center gap-2 text-xs font-medium hover:opacity-80 transition-opacity"
           >
-            <QrCode
-              className="w-3.5 h-3.5"
-              style={{ color: accentColor }}
+            <BrandLogo
+              variant={isDark ? "dark" : "light"}
+              height={18}
+              className="h-[18px] w-auto"
             />
-            <span>
-              <strong
-                className={isDark ? "text-zinc-300" : "text-slate-700"}
-              >
-                menuGT
-              </strong>{" "}
-              ile oluşturuldu
-            </span>
+            <span>ile oluşturuldu</span>
           </Link>
         </footer>
       </div>

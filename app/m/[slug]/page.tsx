@@ -27,6 +27,7 @@ export async function generateMetadata({
   params,
 }: PageProps): Promise<Metadata> {
   const { slug } = await params;
+  const canonicalUrl = `https://menugt.mehmetkaban.tr/m/${slug}`;
 
   try {
     const business = await getBusinessBySlug(slug);
@@ -35,16 +36,50 @@ export async function generateMetadata({
       return {
         title: "Menü Bulunamadı | menuGT",
         description: "Aradığınız işletme menüsü bulunamadı.",
+        robots: { index: false, follow: false },
       };
     }
 
+    const title = `${business.business_name} - Dijital Menü`;
+    const description = `${business.business_name} güncel dijital QR menüsü ve fiyat listesi.`;
+
     return {
-      title: `${business.business_name} - Dijital Menü`,
-      description: `${business.business_name} güncel dijital QR menüsü ve fiyat listesi.`,
+      title,
+      description,
+      alternates: {
+        canonical: canonicalUrl,
+      },
+      openGraph: {
+        title,
+        description,
+        url: canonicalUrl,
+        type: "website",
+        locale: "tr_TR",
+        siteName: "menuGT",
+        ...(business.logo_url
+          ? {
+              images: [
+                {
+                  url: business.logo_url,
+                  alt: `${business.business_name} Logo`,
+                },
+              ],
+            }
+          : {}),
+      },
+      twitter: {
+        card: "summary_large_image",
+        title,
+        description,
+        ...(business.logo_url ? { images: [business.logo_url] } : {}),
+      },
     };
   } catch {
     return {
       title: "Dijital Menü | menuGT",
+      alternates: {
+        canonical: canonicalUrl,
+      },
     };
   }
 }

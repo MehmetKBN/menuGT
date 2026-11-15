@@ -7,6 +7,7 @@ import LogoutButton from "../LogoutButton";
 import MenuManagementTab from "./MenuManagementTab";
 import BusinessSettingsTab from "./BusinessSettingsTab";
 import QrCodeTab from "./QrCodeTab";
+import BrandLogo from "@/components/BrandLogo";
 import {
   QrCode,
   UtensilsCrossed,
@@ -68,14 +69,19 @@ export default function DashboardClient({
             <Link
               href="/"
               title="Ana Sayfaya Dön"
-              className="flex items-center gap-2 shrink-0"
+              aria-label="menuGT Ana Sayfa"
+              className="flex items-center shrink-0"
             >
-              <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-orange-600 flex items-center justify-center text-white shadow-xs shadow-orange-600/20">
-                <QrCode className="w-4 h-4 sm:w-5 sm:h-5" />
-              </div>
-              <span className="font-bold text-lg tracking-tight text-slate-900 hidden sm:inline">
-                menu<span className="text-orange-600">GT</span>
-              </span>
+              <BrandLogo
+                variant="mark"
+                height={30}
+                className="h-7 w-7 sm:hidden"
+              />
+              <BrandLogo
+                variant="light"
+                height={32}
+                className="hidden sm:block h-8 w-auto"
+              />
             </Link>
 
             <span className="text-slate-300">/</span>

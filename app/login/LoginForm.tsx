@@ -4,8 +4,8 @@ import { useState, useEffect, useCallback, useMemo } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { createClient } from "@/utils/supabase/client";
+import BrandLogo from "@/components/BrandLogo";
 import {
-  QrCode,
   Mail,
   Lock,
   Eye,
@@ -17,9 +17,10 @@ import {
   ArrowRight,
   MailCheck,
   RefreshCw,
+  KeyRound,
 } from "lucide-react";
 
-type AuthMode = "login" | "register";
+type AuthMode = "login" | "register" | "forgot";
 
 const COOLDOWN_SECONDS = 60;
 const COOLDOWN_STORAGE_KEY = "last_verification_email_sent_at";
@@ -164,6 +165,66 @@ export default function LoginForm() {
     setShowInlineResendButton(false);
     setErrorMessage(null);
     setSuccessMessage(null);
+  };
+
+  // Şifre Sıfırlama E-postası Gönder (supabase.auth.resetPasswordForEmail)
+  const handlePasswordResetRequest = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setErrorMessage(null);
+    setSuccessMessage(null);
+
+    const trimmedEmail = email.trim();
+    if (!trimmedEmail) {
+      setErrorMessage("Lütfen hesabınıza ait e-posta adresinizi girin.");
+      return;
+    }
+
+    if (cooldownLeft > 0 || loading) return;
+
+    setLoading(true);
+
+    try {
+      const { error } = await supabase.auth.resetPasswordForEmail(trimmedEmail, {
+        redirectTo: `${window.location.origin}/auth/callback?next=/auth/reset-password`,
+      });
+
+      setLoading(false);
+
+      if (error) {
+        const errWithMeta = error as {
+          message: string;
+          code?: string;
+          status?: number;
+        };
+        setErrorMessage(
+          translateAuthError(
+            errWithMeta.message,
+            errWithMeta.code,
+            errWithMeta.status
+          )
+        );
+        if (
+          isRateLimitError(
+            errWithMeta.message,
+            errWithMeta.code,
+            errWithMeta.status
+          )
+        ) {
+          startCooldown();
+        }
+        return;
+      }
+
+      startCooldown();
+      setSuccessMessage(
+        `${trimmedEmail} adresine şifre sıfırlama bağlantısı gönderildi. Lütfen gelen kutunuzu (ve Spam / Gereksiz klasörünü) kontrol edin.`
+      );
+    } catch {
+      setLoading(false);
+      setErrorMessage(
+        "Şifre sıfırlama e-postası gönderilirken bağlantı hatası oluştu. Lütfen tekrar deneyin."
+      );
+    }
   };
 
   // Doğrulama E-postasını Tekrar Gönder (supabase.auth.resend)
@@ -522,6 +583,94 @@ export default function LoginForm() {
                 </button>
               </div>
             </div>
+          ) : mode === "forgot" ? (
+            /* ================================================================
+               ŞİFREMİ UNUTTUM (ŞİFRE SIFIRLAMA E-POSTASI GÖNDERME) EKRANI
+               ================================================================ */
+            <div className="space-y-6">
+              <div className="text-center space-y-2">
+                <div className="w-12 h-12 rounded-2xl bg-orange-100 text-orange-600 flex items-center justify-center shadow-xs mx-auto">
+                  <KeyRound className="w-6 h-6" />
+                </div>
+                <h1 className="text-2xl font-extrabold text-slate-900 tracking-tight pt-1">
+                  Şifremi Unuttum
+                </h1>
+                <p className="text-sm text-slate-500 leading-relaxed">
+                  Kayıtlı e-posta adresinizi girin, yeni şifrenizi
+                  belirleyebilmeniz için size güvenli bir sıfırlama bağlantısı
+                  gönderelim.
+                </p>
+              </div>
+
+              {errorMessage && (
+                <div className="p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-800 text-xs sm:text-sm flex items-start gap-2.5">
+                  <AlertCircle className="w-4 h-4 text-red-600 shrink-0 mt-0.5" />
+                  <span className="leading-relaxed">{errorMessage}</span>
+                </div>
+              )}
+
+              {successMessage && (
+                <div className="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs sm:text-sm flex items-start gap-2.5">
+                  <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+                  <span className="leading-relaxed">{successMessage}</span>
+                </div>
+              )}
+
+              <form onSubmit={handlePasswordResetRequest} className="space-y-4">
+                <div className="space-y-1.5">
+                  <label
+                    htmlFor="reset-email"
+                    className="block text-xs font-semibold text-slate-700"
+                  >
+                    E-Posta Adresi
+                  </label>
+                  <div className="relative">
+                    <Mail className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                    <input
+                      id="reset-email"
+                      type="email"
+                      required
+                      autoComplete="email"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      placeholder="ornek@kafeadi.com"
+                      className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-600 transition-all"
+                    />
+                  </div>
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={loading || cooldownLeft > 0}
+                  className="w-full py-3 px-4 rounded-xl bg-orange-600 hover:bg-orange-700 disabled:bg-slate-200 disabled:text-slate-500 text-white font-semibold text-sm shadow-sm shadow-orange-600/20 flex items-center justify-center gap-2 transition-all cursor-pointer disabled:cursor-not-allowed"
+                >
+                  {loading ? (
+                    <>
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                      <span>Gönderiliyor...</span>
+                    </>
+                  ) : cooldownLeft > 0 ? (
+                    <>
+                      <RefreshCw className="w-4 h-4" />
+                      <span>Tekrar Gönder ({cooldownLeft}s)</span>
+                    </>
+                  ) : (
+                    <>
+                      <span>Şifre Sıfırlama Bağlantısı Gönder</span>
+                      <ArrowRight className="w-4 h-4" />
+                    </>
+                  )}
+                </button>
+              </form>
+
+              <button
+                type="button"
+                onClick={() => handleModeChange("login")}
+                className="w-full py-2.5 px-4 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-semibold text-xs sm:text-sm transition-all cursor-pointer"
+              >
+                Giriş Ekranına Dön
+              </button>
+            </div>
           ) : (
             /* ================================================================
                STANDART GİRİŞ YAP / KAYIT OL FORMU
@@ -529,9 +678,17 @@ export default function LoginForm() {
             <>
               {/* Logo ve Başlık */}
               <div className="text-center space-y-2">
-                <div className="w-12 h-12 rounded-2xl bg-orange-600 flex items-center justify-center text-white shadow-md shadow-orange-600/25 mx-auto">
-                  <QrCode className="w-6 h-6" />
-                </div>
+                <Link
+                  href="/"
+                  aria-label="menuGT Ana Sayfa"
+                  className="inline-block mx-auto"
+                >
+                  <BrandLogo
+                    variant="light"
+                    height={40}
+                    className="h-10 w-auto mx-auto"
+                  />
+                </Link>
                 <h1 className="text-2xl font-extrabold text-slate-900 tracking-tight pt-1">
                   {mode === "login"
                     ? "İşletme Paneline Giriş"
@@ -657,6 +814,18 @@ export default function LoginForm() {
                       )}
                     </button>
                   </div>
+
+                  {mode === "login" && (
+                    <div className="flex justify-end pt-1">
+                      <button
+                        type="button"
+                        onClick={() => handleModeChange("forgot")}
+                        className="text-xs font-semibold text-orange-600 hover:text-orange-700 hover:underline cursor-pointer"
+                      >
+                        Şifremi Unuttum?
+                      </button>
+                    </div>
+                  )}
                 </div>
 
                 <button

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { QrCode, ArrowLeft, ShieldCheck } from "lucide-react";
+import BrandLogo from "@/components/BrandLogo";
+import { ArrowLeft, ShieldCheck } from "lucide-react";
 
 export const metadata: Metadata = {
   title: "Gizlilik Politikası ve KVKK Aydınlatma Metni",
@@ -16,13 +17,8 @@ export default function PrivacyPolicyPage() {
     <div className="min-h-screen bg-slate-50 flex flex-col justify-between text-slate-900">
       <header className="w-full border-b border-slate-200/80 bg-white sticky top-0 z-20">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
-          <Link href="/" className="flex items-center gap-2">
-            <div className="w-9 h-9 rounded-xl bg-orange-600 flex items-center justify-center text-white shadow-xs">
-              <QrCode className="w-5 h-5" />
-            </div>
-            <span className="font-extrabold text-lg tracking-tight text-slate-900">
-              menuGT
-            </span>
+          <Link href="/" aria-label="menuGT Ana Sayfa" className="flex items-center">
+            <BrandLogo variant="light" height={34} className="h-8 sm:h-9 w-auto" />
           </Link>
 
           <Link

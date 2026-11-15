@@ -31,6 +31,8 @@ import {
   Layers,
   Package,
   Sparkles,
+  Eye,
+  EyeOff,
 } from "lucide-react";
 
 interface MenuManagementTabProps {
@@ -69,6 +71,10 @@ export default function MenuManagementTab({
     null
   );
   const [movingCategory, setMovingCategory] = useState(false);
+  const [togglingCategoryId, setTogglingCategoryId] = useState<string | null>(
+    null
+  );
+  const [movingProduct, setMovingProduct] = useState(false);
 
   // Ürün Modal state'leri
   const [isProductModalOpen, setIsProductModalOpen] = useState(false);
@@ -301,6 +307,39 @@ export default function MenuManagementTab({
       setSelectedCategoryId("all");
     }
     showNotice("success", `"${category.name}" kategorisi silindi.`);
+  };
+
+  const handleToggleCategoryActive = async (category: Category) => {
+    if (togglingCategoryId === category.id) return;
+    setTogglingCategoryId(category.id);
+    const nextActive = !category.is_active;
+
+    const { error } = await supabase
+      .from("categories")
+      .update({ is_active: nextActive })
+      .eq("id", category.id)
+      .eq("business_id", business.id);
+
+    setTogglingCategoryId(null);
+
+    if (error) {
+      showNotice(
+        "error",
+        `Kategori görünürlüğü güncellenemedi: ${error.message}`
+      );
+      return;
+    }
+
+    const updated = categories.map((c) =>
+      c.id === category.id ? { ...c, is_active: nextActive } : c
+    );
+    syncState(updated, products);
+    showNotice(
+      "success",
+      nextActive
+        ? `"${category.name}" kategorisi menüde tekrar görünür yapıldı.`
+        : `"${category.name}" kategorisi müşteri menüsünden geçici olarak gizlendi.`
+    );
   };
 
   // ============================================================================
@@ -612,6 +651,91 @@ export default function MenuManagementTab({
     showNotice("success", `"${product.name}" silindi.`);
   };
 
+  // Kategori İçindeki Ürün Sıralamasını Değiştir (Yukarı / Aşağı)
+  const handleMoveProduct = async (
+    product: Product,
+    direction: "up" | "down"
+  ) => {
+    if (movingProduct) return;
+
+    const catProducts = products
+      .filter((p) => p.category_id === product.category_id)
+      .sort((a, b) => a.sort_order - b.sort_order);
+
+    const index = catProducts.findIndex((p) => p.id === product.id);
+    if (index === -1) return;
+
+    const targetIndex = direction === "up" ? index - 1 : index + 1;
+    if (targetIndex < 0 || targetIndex >= catProducts.length) return;
+
+    const previousProducts = [...products];
+    const reorderedCatProducts = [...catProducts];
+    const temp = reorderedCatProducts[index];
+    reorderedCatProducts[index] = reorderedCatProducts[targetIndex];
+    reorderedCatProducts[targetIndex] = temp;
+
+    const normalizedCatProducts = reorderedCatProducts.map((prod, idx) => ({
+      ...prod,
+      sort_order: idx,
+    }));
+
+    const normalizedMap = new Map(
+      normalizedCatProducts.map((p) => [p.id, p])
+    );
+
+    // Kategori içindeki yeni sıralamayı koruyarak tüm ürünler dizisini güncelle
+    const updatedProducts: Product[] = [];
+    const insertedCategoryIds = new Set<string>();
+
+    for (const p of products) {
+      if (p.category_id === product.category_id) {
+        if (!insertedCategoryIds.has(product.category_id)) {
+          updatedProducts.push(...normalizedCatProducts);
+          insertedCategoryIds.add(product.category_id);
+        }
+      } else {
+        updatedProducts.push(normalizedMap.get(p.id) ?? p);
+      }
+    }
+
+    setMovingProduct(true);
+    syncState(categories, updatedProducts);
+
+    const first = normalizedCatProducts[index];
+    const second = normalizedCatProducts[targetIndex];
+
+    try {
+      const [resFirst, resSecond] = await Promise.all([
+        supabase
+          .from("products")
+          .update({ sort_order: first.sort_order })
+          .eq("id", first.id)
+          .eq("business_id", business.id),
+        supabase
+          .from("products")
+          .update({ sort_order: second.sort_order })
+          .eq("id", second.id)
+          .eq("business_id", business.id),
+      ]);
+
+      if (resFirst.error || resSecond.error) {
+        syncState(categories, previousProducts);
+        showNotice(
+          "error",
+          "Ürün sıralaması kaydedilemedi. Lütfen tekrar deneyin."
+        );
+      }
+    } catch {
+      syncState(categories, previousProducts);
+      showNotice(
+        "error",
+        "Bağlantı hatası nedeniyle ürün sıralaması güncellenemedi."
+      );
+    } finally {
+      setMovingProduct(false);
+    }
+  };
+
   const filteredProducts =
     selectedCategoryId === "all"
       ? products
@@ -869,17 +993,30 @@ export default function MenuManagementTab({
                         <button
                           type="button"
                           onClick={() => setSelectedCategoryId(cat.id)}
-                          className="flex-1 text-left flex items-center justify-between gap-2 px-1.5 py-1 cursor-pointer"
+                          className="flex-1 text-left flex items-center justify-between gap-2 px-1.5 py-1 min-w-0 cursor-pointer"
                         >
-                          <span className="font-semibold text-sm text-slate-900 truncate">
-                            {cat.name}
-                          </span>
+                          <div className="flex items-center gap-1.5 min-w-0">
+                            <span
+                              className={`font-semibold text-sm truncate ${
+                                cat.is_active
+                                  ? "text-slate-900"
+                                  : "text-slate-400 line-through"
+                              }`}
+                            >
+                              {cat.name}
+                            </span>
+                            {!cat.is_active && (
+                              <span className="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 shrink-0">
+                                Gizli
+                              </span>
+                            )}
+                          </div>
                           <span className="text-xs font-medium text-slate-500 bg-slate-100 px-2 py-0.5 rounded-full shrink-0">
                             {count}
                           </span>
                         </button>
 
-                        {/* Sıralama ve Düzenleme/Silme Butonları */}
+                        {/* Sıralama, Gizleme ve Düzenleme/Silme Butonları */}
                         <div className="flex items-center gap-0.5 shrink-0">
                           <button
                             type="button"
@@ -900,6 +1037,29 @@ export default function MenuManagementTab({
                             title="Aşağı Taşı"
                           >
                             <ArrowDown className="w-3.5 h-3.5" />
+                          </button>
+                          <button
+                            type="button"
+                            disabled={togglingCategoryId === cat.id}
+                            onClick={() => handleToggleCategoryActive(cat)}
+                            className={`p-1.5 rounded-lg transition-colors cursor-pointer disabled:opacity-40 ${
+                              cat.is_active
+                                ? "text-slate-400 hover:text-emerald-600 hover:bg-emerald-50"
+                                : "text-amber-600 bg-amber-50 hover:bg-amber-100"
+                            }`}
+                            title={
+                              cat.is_active
+                                ? "Kategoriyi Müşteri Menüsünden Geçici Gizle"
+                                : "Kategoriyi Müşteri Menüsünde Göster"
+                            }
+                          >
+                            {togglingCategoryId === cat.id ? (
+                              <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                            ) : cat.is_active ? (
+                              <Eye className="w-3.5 h-3.5" />
+                            ) : (
+                              <EyeOff className="w-3.5 h-3.5" />
+                            )}
                           </button>
                           <button
                             type="button"
@@ -981,6 +1141,12 @@ export default function MenuManagementTab({
             <div className="space-y-3">
               {filteredProducts.map((product) => {
                 const isQuickEditingPrice = quickPriceProductId === product.id;
+                const sameCategoryProducts = products
+                  .filter((p) => p.category_id === product.category_id)
+                  .sort((a, b) => a.sort_order - b.sort_order);
+                const idxInCategory = sameCategoryProducts.findIndex(
+                  (p) => p.id === product.id
+                );
 
                 return (
                   <div
@@ -1114,7 +1280,29 @@ export default function MenuManagementTab({
                         </span>
                       </button>
 
-                      <div className="flex items-center gap-1">
+                      <div className="flex items-center gap-0.5 sm:gap-1">
+                        <button
+                          type="button"
+                          disabled={idxInCategory <= 0 || movingProduct}
+                          onClick={() => handleMoveProduct(product, "up")}
+                          className="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 disabled:opacity-30 transition-colors cursor-pointer disabled:cursor-not-allowed"
+                          title="Kategorisinde Yukarı Taşı"
+                        >
+                          <ArrowUp className="w-4 h-4" />
+                        </button>
+                        <button
+                          type="button"
+                          disabled={
+                            idxInCategory === -1 ||
+                            idxInCategory >= sameCategoryProducts.length - 1 ||
+                            movingProduct
+                          }
+                          onClick={() => handleMoveProduct(product, "down")}
+                          className="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 disabled:opacity-30 transition-colors cursor-pointer disabled:cursor-not-allowed"
+                          title="Kategorisinde Aşağı Taşı"
+                        >
+                          <ArrowDown className="w-4 h-4" />
+                        </button>
                         <button
                           type="button"
                           onClick={() => openEditProductModal(product)}

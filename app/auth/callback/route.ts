@@ -8,10 +8,12 @@ export async function GET(request: Request) {
   const token_hash = searchParams.get("token_hash");
   const type = searchParams.get("type") as EmailOtpType | null;
   const rawNext = searchParams.get("next");
+  const defaultNext =
+    type === "recovery" ? "/auth/reset-password" : "/dashboard";
   const safeNext =
     rawNext && rawNext.startsWith("/") && !rawNext.startsWith("//")
       ? rawNext
-      : "/dashboard";
+      : defaultNext;
 
   if (code) {
     const supabase = await createClient();

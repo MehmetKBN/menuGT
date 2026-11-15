@@ -1,8 +1,10 @@
 "use client";
 
 import { useState, useEffect, useMemo } from "react";
+import Link from "next/link";
 import { createClient } from "@/utils/supabase/client";
 import { generateSlug, generateSlugCandidates } from "@/utils/slugify";
+import BrandLogo from "@/components/BrandLogo";
 import {
   Store,
   Link2,
@@ -230,7 +232,20 @@ export default function OnboardingWizard({
     <div className="min-h-screen bg-gradient-to-b from-orange-50/70 via-white to-slate-50 py-10 px-4 sm:px-6">
       <div className="max-w-2xl mx-auto space-y-6">
         {/* Üst Başlık */}
-        <div className="text-center space-y-2">
+        <div className="text-center space-y-2.5">
+          <div>
+            <Link
+              href="/"
+              aria-label="menuGT Ana Sayfa"
+              className="inline-block mx-auto mb-2"
+            >
+              <BrandLogo
+                variant="light"
+                height={38}
+                className="h-9 sm:h-10 w-auto mx-auto"
+              />
+            </Link>
+          </div>
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-orange-100 text-orange-800 text-xs font-semibold">
             <Sparkles className="w-3.5 h-3.5 text-orange-600" />
             Hızlı Kurulum Sihirbazı

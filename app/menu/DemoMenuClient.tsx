@@ -1,9 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
 import Link from "next/link";
 import PublicMenuClient from "@/app/m/[slug]/PublicMenuClient";
 import { Business, Category, Product, TemplateId } from "@/types/database";
+import BrandLogo from "@/components/BrandLogo";
 import {
   Sparkles,
   AlignLeft,
@@ -353,6 +354,30 @@ export default function DemoMenuClient() {
   const [activeTemplate, setActiveTemplate] =
     useState<TemplateId>("visual_grid");
   const [activeColor, setActiveColor] = useState<string>("#EA580C");
+  const [demoBarHeight, setDemoBarHeight] = useState<number>(57);
+  const demoBarRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    const barEl = demoBarRef.current;
+    if (!barEl) return;
+
+    const updateHeight = () => {
+      setDemoBarHeight(barEl.offsetHeight);
+    };
+
+    updateHeight();
+
+    const observer = new ResizeObserver(() => {
+      updateHeight();
+    });
+    observer.observe(barEl);
+
+    window.addEventListener("resize", updateHeight);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", updateHeight);
+    };
+  }, []);
 
   const dynamicBusiness: Business = {
     ...DEMO_BUSINESS,
@@ -361,31 +386,38 @@ export default function DemoMenuClient() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col">
+    <div
+      style={{ "--demo-bar-height": `${demoBarHeight}px` } as React.CSSProperties}
+      className="min-h-screen flex flex-col"
+    >
       {/* ====================================================================
           CANLI TEMA ÖNİZLEME VE KONTROL ÇUBUĞU (STICKY DEMO BAR)
          ==================================================================== */}
-      <div className="bg-slate-900 text-white border-b border-slate-800 sticky top-0 z-40 shadow-lg">
-        <div className="max-w-6xl mx-auto px-3 sm:px-6 py-2.5 flex flex-col md:flex-row items-center justify-between gap-2.5">
+      <div
+        ref={demoBarRef}
+        className="bg-slate-900 text-white border-b border-slate-800 sticky top-0 z-40 shadow-lg"
+      >
+        <div className="max-w-6xl mx-auto px-3 sm:px-6 py-2.5 flex flex-col lg:flex-row items-center justify-between gap-2.5 lg:gap-4">
           {/* Sol: Ana Sayfa Dönüş & Canlı Demo Rozeti */}
-          <div className="flex items-center justify-between w-full md:w-auto gap-3">
+          <div className="flex items-center justify-between lg:justify-start w-full lg:w-auto gap-3 shrink-0">
             <Link
               href="/"
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-300 hover:text-white transition-colors shrink-0"
+              aria-label="menuGT Ana Sayfa"
+              className="inline-flex items-center gap-2 text-xs font-semibold text-slate-300 hover:text-white transition-colors whitespace-nowrap shrink-0"
             >
-              <ArrowLeft className="w-3.5 h-3.5 text-orange-400" />
-              <span>menuGT Ana Sayfa</span>
+              <ArrowLeft className="w-3.5 h-3.5 text-orange-400 shrink-0" />
+              <BrandLogo variant="dark" height={24} className="h-6 w-auto" />
             </Link>
 
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-orange-500/20 border border-orange-500/30 text-orange-300 text-[11px] font-bold">
-              <Sparkles className="w-3 h-3 text-orange-400" />
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-orange-500/20 border border-orange-500/30 text-orange-300 text-[11px] font-bold whitespace-nowrap shrink-0">
+              <Sparkles className="w-3 h-3 text-orange-400 shrink-0" />
               <span>Canlı Demo Menü</span>
             </span>
           </div>
 
           {/* Orta: 3 Tema Arasında Anlık Geçiş Butonları + Vurgu Rengi */}
-          <div className="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 w-full md:w-auto">
-            <div className="grid grid-cols-3 sm:flex items-center bg-slate-800/90 p-1 rounded-xl border border-slate-700/80 w-full sm:w-auto gap-1">
+          <div className="flex flex-wrap sm:flex-nowrap items-center justify-center gap-2 w-full lg:w-auto shrink-0">
+            <div className="grid grid-cols-3 sm:flex items-center bg-slate-800/90 p-1 rounded-xl border border-slate-700/80 w-full sm:w-auto gap-1 shrink-0">
               {THEME_OPTIONS.map((tpl) => {
                 const Icon = tpl.icon;
                 const isSelected = activeTemplate === tpl.id;
@@ -394,15 +426,15 @@ export default function DemoMenuClient() {
                     key={tpl.id}
                     type="button"
                     onClick={() => setActiveTemplate(tpl.id)}
-                    className={`inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
+                    className={`inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 sm:px-3 rounded-lg text-[11px] sm:text-xs font-bold transition-all cursor-pointer whitespace-nowrap shrink-0 ${
                       isSelected
                         ? "bg-orange-600 text-white shadow-xs"
                         : "text-slate-300 hover:text-white hover:bg-slate-700/60"
                     }`}
                   >
                     <Icon className="w-3.5 h-3.5 shrink-0" />
-                    <span className="lg:hidden">{tpl.shortLabel}</span>
-                    <span className="hidden lg:inline">{tpl.label}</span>
+                    <span className="xl:hidden">{tpl.shortLabel}</span>
+                    <span className="hidden xl:inline">{tpl.label}</span>
                   </button>
                 );
               })}
@@ -410,10 +442,10 @@ export default function DemoMenuClient() {
 
             {/* Hızlı Renk Seçici */}
             <div
-              className="hidden sm:flex items-center gap-1.5 bg-slate-800/90 px-2.5 py-1.5 rounded-xl border border-slate-700/80"
+              className="hidden sm:flex items-center gap-1.5 bg-slate-800/90 px-2.5 py-1.5 rounded-xl border border-slate-700/80 shrink-0"
               title="Marka Vurgu Rengini Test Et"
             >
-              <Palette className="w-3.5 h-3.5 text-slate-400 mr-0.5" />
+              <Palette className="w-3.5 h-3.5 text-slate-400 mr-0.5 shrink-0" />
               {COLOR_SWATCHES.map((swatch) => (
                 <button
                   key={swatch.hex}
@@ -421,7 +453,7 @@ export default function DemoMenuClient() {
                   onClick={() => setActiveColor(swatch.hex)}
                   aria-label={`${swatch.name} rengini seç`}
                   style={{ backgroundColor: swatch.hex }}
-                  className={`w-4 h-4 rounded-full transition-transform cursor-pointer ${
+                  className={`w-4 h-4 rounded-full transition-transform cursor-pointer shrink-0 ${
                     activeColor === swatch.hex
                       ? "ring-2 ring-white scale-110"
                       : "opacity-75 hover:opacity-100"
@@ -432,10 +464,10 @@ export default function DemoMenuClient() {
           </div>
 
           {/* Sağ: Bu Menüyü Ücretsiz Oluştur CTA */}
-          <div className="w-full md:w-auto flex justify-end">
+          <div className="w-full lg:w-auto flex justify-end shrink-0">
             <Link
               href="/login?tab=register"
-              className="w-full md:w-auto inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-orange-600 hover:bg-orange-500 text-white text-xs font-extrabold shadow-sm shadow-orange-600/30 transition-all whitespace-nowrap"
+              className="w-full lg:w-auto inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-orange-600 hover:bg-orange-500 text-white text-xs font-extrabold shadow-sm shadow-orange-600/30 transition-all whitespace-nowrap shrink-0"
             >
               <span>Bu Menüyü Ücretsiz Oluştur</span>
               <ArrowRight className="w-3.5 h-3.5 shrink-0" />
@@ -452,6 +484,7 @@ export default function DemoMenuClient() {
           business={dynamicBusiness}
           categories={DEMO_CATEGORIES}
           products={DEMO_PRODUCTS}
+          stickyTopClass="top-[var(--demo-bar-height,57px)]"
         />
       </div>
     </div>

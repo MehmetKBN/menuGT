@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 80" width="100%" height="100%" fill="none" role="img" aria-labelledby="menugt-logo-light-title">
+  <title id="menugt-logo-light-title">menuGT - Dijital QR Menü Platformu</title>
+  <!-- QR Tarayıcı Kadrajı (Viewfinder Brackets) -->
+  <g stroke="#09090B" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 6 22 V 16 A 10 10 0 0 1 16 6 H 22" />
+    <path d="M 58 6 H 64 A 10 10 0 0 1 74 16 V 22" />
+    <path d="M 6 58 V 64 A 10 10 0 0 0 16 74 H 22" />
+  </g>
+  <path d="M 58 74 H 64 A 10 10 0 0 0 74 64 V 58" stroke="#F97316" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" />
+
+  <!-- Asimetrik Bento Grid (QR + Mobil Menü Arayüzü) -->
+  <!-- 1. Sol Üst: Ana Ürün Görseli / QR Odak Kartı -->
+  <rect x="14" y="14" width="27" height="27" rx="7" fill="#09090B" />
+  <rect x="21.5" y="21.5" width="12" height="12" rx="3.5" fill="#F97316" />
+
+  <!-- 2. Sağ Üst: Menü Liste Kartı (Canlı Turuncu) -->
+  <rect x="46" y="14" width="20" height="27" rx="6.5" fill="#F97316" />
+  <path d="M 51.5 24 H 60.5 M 51.5 31 H 57" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" />
+
+  <!-- 3. Sol Alt: Alt QR Modülü / Kategori Rozeti -->
+  <rect x="14" y="46" width="19" height="20" rx="6" fill="#09090B" />
+  <rect x="20" y="52.5" width="7" height="7" rx="2.2" fill="#FFFFFF" />
+
+  <!-- 4. Sağ Alt: Mobil Menü Buton / Aksiyon Kartı -->
+  <rect x="38" y="46" width="28" height="20" rx="6" fill="#09090B" />
+  <path d="M 44.5 56 H 53.5" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round" />
+  <circle cx="59.5" cy="56" r="2.6" fill="#F97316" />
+
+  <!-- Tipografi: "menu" (Yuvarlak, Samimi, Antrasit #09090B) -->
+  <g stroke="#09090B" stroke-width="7.4" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <!-- m -->
+    <path d="M 98 31 V 55" />
+    <path d="M 98 40 C 98 27, 116 27, 116 40 V 55" />
+    <path d="M 116 40 C 116 27, 134 27, 134 40 V 55" />
+    <!-- e -->
+    <path d="M 148.5 42.5 H 170 C 170 34, 164.8 29.8, 158 29.8 C 150.5 29.8, 145.8 35.2, 145.8 42.8 C 145.8 50.5, 151 55.5, 158.8 55.5 C 163.5 55.5, 166.8 53.8, 168.8 51.2" />
+    <!-- n -->
+    <path d="M 182 31 V 55" />
+    <path d="M 182 40 C 182 27, 202 27, 202 40 V 55" />
+    <!-- u -->
+    <path d="M 215.5 31 V 45 C 215.5 58.8, 235.5 58.8, 235.5 45 V 31" />
+    <path d="M 235.5 31 V 55" />
+  </g>
+
+  <!-- Tipografi: "GT" (Tok, Vurgulu, Canlı Turuncu #F97316) -->
+  <g stroke="#F97316" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <!-- G -->
+    <path d="M 282.5 27.2 A 16.5 17.5 0 1 0 284 40.5 V 38 H 271" />
+    <!-- T -->
+    <path d="M 297 20.8 H 325" />
+    <path d="M 311 20.8 V 55" />
+  </g>
+</svg>
