@@ -409,10 +409,19 @@ export default function DemoMenuClient() {
               <BrandLogo variant="dark" height={24} className="h-6 w-auto" />
             </Link>
 
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-orange-500/20 border border-orange-500/30 text-orange-300 text-[11px] font-bold whitespace-nowrap shrink-0">
-              <Sparkles className="w-3 h-3 text-orange-400 shrink-0" />
-              <span>Canlı Demo Menü</span>
-            </span>
+            <div className="flex items-center gap-2 shrink-0">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-orange-500/20 border border-orange-500/30 text-orange-300 text-[11px] font-bold whitespace-nowrap shrink-0">
+                <Sparkles className="w-3 h-3 text-orange-400 shrink-0" />
+                <span>Canlı Demo Menü</span>
+              </span>
+
+              <Link
+                href="/hakkinda"
+                className="hidden sm:inline-flex items-center px-2.5 py-1 rounded-lg bg-slate-800/80 hover:bg-slate-800 border border-slate-700 text-slate-300 hover:text-orange-300 text-[11px] font-semibold transition-colors whitespace-nowrap"
+              >
+                Hakkında
+              </Link>
+            </div>
           </div>
 
           {/* Orta: 3 Tema Arasında Anlık Geçiş Butonları + Vurgu Rengi */}
@@ -486,6 +495,47 @@ export default function DemoMenuClient() {
           products={DEMO_PRODUCTS}
           stickyTopClass="top-[var(--demo-bar-height,57px)]"
         />
+      </div>
+
+      {/* ====================================================================
+          SADECE CANLI DEMO SAYFASINA ÖZEL ALT GELİŞTİRİCİ & TANITIM ŞERİDİ
+         ==================================================================== */}
+      <div className="bg-slate-900 border-t border-slate-800 text-slate-300 py-4 px-4 text-center text-xs">
+        <div className="max-w-4xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2.5">
+          <p className="text-[11px] sm:text-xs text-slate-400">
+            Bu sayfa <strong className="text-white">menuGT</strong> canlı
+            örnek menüsüdür &bull;{" "}
+            <Link
+              href="/hakkinda"
+              className="text-orange-400 hover:text-orange-300 font-bold underline underline-offset-2 transition-colors"
+            >
+              Proje Hikayesi &amp; Geliştirici (Mehmet Kaban)
+            </Link>
+          </p>
+
+          <div className="flex items-center gap-3 text-[11px] font-semibold">
+            <Link
+              href="/"
+              className="text-slate-400 hover:text-white transition-colors"
+            >
+              Ana Sayfa
+            </Link>
+            <span className="text-slate-700">&bull;</span>
+            <Link
+              href="/hakkinda"
+              className="text-slate-400 hover:text-white transition-colors"
+            >
+              Hakkında
+            </Link>
+            <span className="text-slate-700">&bull;</span>
+            <Link
+              href="/login?tab=register"
+              className="text-orange-400 hover:text-orange-300 font-bold transition-colors"
+            >
+              Ücretsiz Hesap Aç &rarr;
+            </Link>
+          </div>
+        </div>
       </div>
     </div>
   );

@@ -29,6 +29,8 @@ import {
   Layers,
   Package,
   Image as ImageIcon,
+  Code2,
+  Mail,
 } from "lucide-react";
 
 type UserSessionSummary = {
@@ -234,6 +236,11 @@ export default function HomePage() {
     operatingSystem: "Web, iOS, Android",
     description:
       "Kafe, restoran, lokanta ve pub işletmeleri için ücretsiz dijital QR menü ve baskıya hazır A5 masa kartı oluşturma sistemi.",
+    author: {
+      "@type": "Person",
+      name: "Mehmet Kaban",
+      url: "https://mehmetkaban.tr",
+    },
     offers: {
       "@type": "Offer",
       price: "0",
@@ -322,6 +329,12 @@ export default function HomePage() {
               >
                 SSS
               </a>
+              <Link
+                href="/hakkinda"
+                className="hover:text-orange-600 transition-colors"
+              >
+                Hakkında
+              </Link>
             </nav>
           </div>
 
@@ -333,6 +346,44 @@ export default function HomePage() {
             <HeaderAuthActions />
           </Suspense>
         </div>
+
+        {/* Mobil Hızlı Gezinme Şeridi */}
+        <nav
+          aria-label="Mobil Gezinme"
+          className="md:hidden border-t border-orange-100/70 bg-white/95 px-3.5 py-2 flex items-center justify-between gap-2 overflow-x-auto text-xs font-semibold text-slate-600"
+        >
+          <Link
+            href="/menu"
+            className="text-orange-600 font-bold inline-flex items-center gap-1 whitespace-nowrap shrink-0"
+          >
+            <Eye className="w-3.5 h-3.5" />
+            <span>Örnek Menü</span>
+          </Link>
+          <a
+            href="#nasil-calisir"
+            className="hover:text-orange-600 whitespace-nowrap shrink-0"
+          >
+            Nasıl Çalışır?
+          </a>
+          <a
+            href="#ucretsiz-paket"
+            className="hover:text-orange-600 whitespace-nowrap shrink-0"
+          >
+            Ücretsiz Paket
+          </a>
+          <a
+            href="#sss"
+            className="hover:text-orange-600 whitespace-nowrap shrink-0"
+          >
+            SSS
+          </a>
+          <Link
+            href="/hakkinda"
+            className="hover:text-orange-600 whitespace-nowrap shrink-0"
+          >
+            Hakkında
+          </Link>
+        </nav>
       </header>
 
       <main className="flex-1">
@@ -1092,6 +1143,48 @@ export default function HomePage() {
                 </details>
               ))}
             </div>
+
+            {/* Geliştirici Notu Kartı */}
+            <div className="pt-4">
+              <div className="rounded-3xl bg-gradient-to-br from-[#FFF7ED] via-white to-slate-50 border border-orange-200/80 p-6 sm:p-8 shadow-xs flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
+                <div className="flex items-start gap-4">
+                  <div className="w-11 h-11 rounded-2xl bg-slate-900 text-orange-400 flex items-center justify-center shrink-0 shadow-xs">
+                    <Code2 className="w-5 h-5" />
+                  </div>
+                  <div className="space-y-1.5">
+                    <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-orange-700">
+                      Geliştirici Notu &amp; Mimari Güvence
+                    </span>
+                    <p className="text-xs sm:text-sm text-slate-700 leading-relaxed max-w-2xl">
+                      &ldquo;menuGT, yerel işletmelerin dijital dönüşümünü
+                      hızlandırmak ve modern web mimarisi standartlarında
+                      ölçeklenebilir bir SaaS ürünü sunmak amacıyla{" "}
+                      <strong className="font-extrabold text-slate-900">
+                        Mehmet Kaban
+                      </strong>{" "}
+                      tarafından geliştirilmiştir.&rdquo;
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 w-full lg:w-auto shrink-0">
+                  <Link
+                    href="/hakkinda"
+                    className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition-all whitespace-nowrap"
+                  >
+                    <span>Proje Hikayesi &amp; Hakkında</span>
+                    <ArrowRight className="w-3.5 h-3.5 text-orange-400 shrink-0" />
+                  </Link>
+                  <Link
+                    href="/hakkinda#iletisim"
+                    className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-orange-50/60 hover:border-orange-200 text-slate-800 text-xs font-bold transition-all whitespace-nowrap"
+                  >
+                    <Mail className="w-3.5 h-3.5 text-orange-600 shrink-0" />
+                    <span>İletişime Geç</span>
+                  </Link>
+                </div>
+              </div>
+            </div>
           </div>
         </section>
 
@@ -1137,33 +1230,53 @@ export default function HomePage() {
           FOOTER
          ==================================================================== */}
       <footer className="border-t border-slate-200/80 bg-white py-8 px-4 sm:px-6">
-        <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
-          <div className="flex items-center gap-2.5">
-            <Link href="/" aria-label="menuGT Ana Sayfa" className="shrink-0">
-              <BrandLogo variant="light" height={28} className="h-7 w-auto" />
-            </Link>
-            <span>&bull; Hızlı Dijital QR Menü Platformu</span>
+        <div className="max-w-6xl mx-auto flex flex-col gap-4 text-xs text-slate-500">
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div className="flex items-center gap-2.5">
+              <Link href="/" aria-label="menuGT Ana Sayfa" className="shrink-0">
+                <BrandLogo variant="light" height={28} className="h-7 w-auto" />
+              </Link>
+              <span>&bull; Hızlı Dijital QR Menü Platformu</span>
+            </div>
+
+            <div className="flex flex-wrap items-center justify-center gap-5 font-medium">
+              <Link href="/menu" className="hover:text-orange-600">
+                Örnek Menü
+              </Link>
+              <a href="#ucretsiz-paket" className="hover:text-orange-600">
+                Ücretsiz Paket
+              </a>
+              <a href="#sss" className="hover:text-orange-600">
+                SSS
+              </a>
+              <Link href="/hakkinda" className="hover:text-orange-600">
+                Hakkında
+              </Link>
+              <Link href="/gizlilik" className="hover:text-orange-600">
+                KVKK &amp; Gizlilik
+              </Link>
+              <Link href="/kullanim-kosullari" className="hover:text-orange-600">
+                Kullanım Koşulları
+              </Link>
+              <Link href="/login" className="hover:text-orange-600">
+                İşletme Girişi
+              </Link>
+            </div>
           </div>
 
-          <div className="flex flex-wrap items-center justify-center gap-5 font-medium">
-            <Link href="/menu" className="hover:text-orange-600">
-              Örnek Menü
-            </Link>
-            <a href="#ucretsiz-paket" className="hover:text-orange-600">
-              Ücretsiz Paket
-            </a>
-            <a href="#sss" className="hover:text-orange-600">
-              SSS
-            </a>
-            <Link href="/gizlilik" className="hover:text-orange-600">
-              KVKK &amp; Gizlilik
-            </Link>
-            <Link href="/kullanim-kosullari" className="hover:text-orange-600">
-              Kullanım Koşulları
-            </Link>
-            <Link href="/login" className="hover:text-orange-600">
-              İşletme Girişi
-            </Link>
+          <div className="border-t border-slate-100 pt-4 text-center sm:text-left flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-slate-400">
+            <p>
+              &copy; 2026 <strong className="text-slate-600">menuGT</strong>{" "}
+              &mdash;{" "}
+              <Link
+                href="/hakkinda"
+                className="text-slate-600 hover:text-orange-600 font-semibold transition-colors"
+              >
+                Mehmet Kaban
+              </Link>{" "}
+              tarafından geliştirilmiştir.
+            </p>
+            <p>menugt.mehmetkaban.tr</p>
           </div>
         </div>
       </footer>

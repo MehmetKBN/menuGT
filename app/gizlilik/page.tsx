@@ -119,11 +119,34 @@ export default function PrivacyPolicyPage() {
         </div>
       </main>
 
-      <footer className="border-t border-slate-200/80 bg-white py-6 px-4 text-center text-xs text-slate-500">
-        menuGT &bull;{" "}
-        <Link href="/kullanim-kosullari" className="hover:text-orange-600 underline">
-          Kullanım Koşulları
-        </Link>
+      <footer className="border-t border-slate-200/80 bg-white py-6 px-4 text-center text-xs text-slate-500 space-y-2">
+        <div className="flex flex-wrap items-center justify-center gap-4 font-medium">
+          <Link href="/" className="hover:text-orange-600">
+            Ana Sayfa
+          </Link>
+          <span>&bull;</span>
+          <Link href="/hakkinda" className="hover:text-orange-600">
+            Hakkında
+          </Link>
+          <span>&bull;</span>
+          <Link href="/gizlilik" className="text-orange-600 font-bold">
+            KVKK &amp; Gizlilik
+          </Link>
+          <span>&bull;</span>
+          <Link href="/kullanim-kosullari" className="hover:text-orange-600">
+            Kullanım Koşulları
+          </Link>
+        </div>
+        <p className="text-[11px] text-slate-400">
+          &copy; 2026 <strong className="text-slate-600">menuGT</strong> &mdash;{" "}
+          <Link
+            href="/hakkinda"
+            className="text-slate-600 hover:text-orange-600 font-semibold transition-colors"
+          >
+            Mehmet Kaban
+          </Link>{" "}
+          tarafından geliştirilmiştir.
+        </p>
       </footer>
     </div>
   );
