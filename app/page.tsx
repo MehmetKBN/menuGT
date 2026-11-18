@@ -623,8 +623,12 @@ export default async function HomePage() {
                 </h3>
                 <p className="text-sm text-slate-600 leading-relaxed">
                   İşletme adınızı girin, sistem size özel{" "}
-                  <code className="font-mono text-orange-700 font-semibold break-all">
-                    menugt.mehmetkaban.tr/m/isletme-adi
+                  <code className="font-mono text-orange-700 font-semibold break-words">
+                    <span className="whitespace-nowrap">
+                      menugt.mehmetkaban.tr
+                    </span>
+                    <wbr />
+                    <span className="whitespace-nowrap">/m/isletme-adi</span>
                   </code>{" "}
                   adresini otomatik oluştursun.
                 </p>
