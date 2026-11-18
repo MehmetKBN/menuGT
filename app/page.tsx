@@ -3,6 +3,7 @@ import Link from "next/link";
 import { createClient } from "@/utils/supabase/server";
 import LogoutButton from "@/app/dashboard/LogoutButton";
 import BrandLogo from "@/components/BrandLogo";
+import MobileNavMenu from "./MobileNavMenu";
 import {
   QrCode,
   CheckCircle2,
@@ -161,7 +162,7 @@ function HeaderAuthActions({
     <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
       <Link
         href="/login"
-        className="inline-flex items-center gap-1 px-2.5 py-2 sm:px-3.5 sm:py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-700 hover:text-orange-600 hover:bg-orange-50/60 transition-all whitespace-nowrap"
+        className="hidden sm:inline-flex items-center gap-1 px-2.5 py-2 sm:px-3.5 sm:py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-700 hover:text-orange-600 hover:bg-orange-50/60 transition-all whitespace-nowrap shrink-0"
       >
         <LogIn className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
         <span>Giriş Yap</span>
@@ -314,7 +315,7 @@ export default async function HomePage() {
           ÜST GEZİNME BARI (STICKY NAVBAR)
          ==================================================================== */}
       <header className="w-full border-b border-orange-100/80 bg-white/85 backdrop-blur-md sticky top-0 z-30">
-        <div className="max-w-7xl mx-auto px-3.5 sm:px-6 h-16 flex items-center justify-between gap-2 lg:gap-4">
+        <div className="max-w-7xl mx-auto px-3.5 sm:px-6 h-16 flex items-center justify-between gap-4">
           <div className="flex items-center gap-4 lg:gap-5 xl:gap-8 min-w-0">
             <Link
               href="/"
@@ -328,7 +329,7 @@ export default async function HomePage() {
               />
             </Link>
 
-            <nav className="hidden md:flex items-center gap-4 lg:gap-5 xl:gap-6 text-sm font-semibold text-slate-600">
+            <nav className="hidden xl:flex items-center gap-4 lg:gap-5 xl:gap-6 text-sm font-semibold text-slate-600">
               <Link
                 href="/menu"
                 className="text-orange-600 hover:text-orange-700 font-bold flex items-center gap-1 transition-colors whitespace-nowrap shrink-0"
@@ -369,49 +370,14 @@ export default async function HomePage() {
             </nav>
           </div>
 
-          <HeaderAuthActions
-            initialUser={initialUser}
-            initialBusiness={initialBusiness}
-          />
+          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+            <HeaderAuthActions
+              initialUser={initialUser}
+              initialBusiness={initialBusiness}
+            />
+            <MobileNavMenu />
+          </div>
         </div>
-
-        {/* Mobil Hızlı Gezinme Şeridi */}
-        <nav
-          aria-label="Mobil Gezinme"
-          className="md:hidden border-t border-orange-100/70 bg-white/95 px-3.5 py-2 flex items-center justify-between gap-2 overflow-x-auto text-xs font-semibold text-slate-600"
-        >
-          <Link
-            href="/menu"
-            className="text-orange-600 font-bold inline-flex items-center gap-1 whitespace-nowrap shrink-0"
-          >
-            <Eye className="w-3.5 h-3.5" />
-            <span>Örnek Menü</span>
-          </Link>
-          <a
-            href="#nasil-calisir"
-            className="hover:text-orange-600 whitespace-nowrap shrink-0"
-          >
-            Nasıl Çalışır?
-          </a>
-          <a
-            href="#ucretsiz-paket"
-            className="hover:text-orange-600 whitespace-nowrap shrink-0"
-          >
-            Ücretsiz Paket
-          </a>
-          <a
-            href="#sss"
-            className="hover:text-orange-600 whitespace-nowrap shrink-0"
-          >
-            SSS
-          </a>
-          <Link
-            href="/hakkinda"
-            className="hover:text-orange-600 whitespace-nowrap shrink-0"
-          >
-            Hakkında
-          </Link>
-        </nav>
       </header>
 
       <main className="flex-1">
