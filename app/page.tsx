@@ -1,4 +1,4 @@
-import { Suspense, cache } from "react";
+import { cache } from "react";
 import Link from "next/link";
 import { createClient } from "@/utils/supabase/server";
 import LogoutButton from "@/app/dashboard/LogoutButton";
@@ -69,7 +69,11 @@ const FAQ_ITEMS = [
 ];
 
 const getUserSessionSummary = cache(
-  async (): Promise<UserSessionSummary> => {
+  async (): Promise<{
+    initialUser: InitialUser;
+    initialBusiness: InitialBusiness;
+  }> => {
+    const empty = { initialUser: null, initialBusiness: null };
     const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
     const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 
@@ -80,7 +84,7 @@ const getUserSessionSummary = cache(
       anonKey === "buraya_supabase_anon_public_key_yapistirin" ||
       !url.startsWith("http")
     ) {
-      return { isLoggedIn: false };
+      return empty;
     }
 
     try {
@@ -90,7 +94,7 @@ const getUserSessionSummary = cache(
       } = await supabase.auth.getUser();
 
       if (!user) {
-        return { isLoggedIn: false };
+        return empty;
       }
 
       const { data: business } = await supabase
@@ -100,39 +104,55 @@ const getUserSessionSummary = cache(
         .maybeSingle();
 
       return {
-        isLoggedIn: true,
-        email: user.email,
-        businessName: business?.business_name,
-        businessSlug: business?.slug,
+        initialUser: { email: user.email },
+        initialBusiness: business
+          ? { business_name: business.business_name, slug: business.slug }
+          : null,
       };
     } catch {
-      return { isLoggedIn: false };
+      return empty;
     }
   }
 );
 
-async function HeaderAuthActions() {
-  const session = await getUserSessionSummary();
+type InitialUser = { email?: string } | null;
+type InitialBusiness = { business_name: string; slug: string } | null;
+
+function toSession(
+  initialUser: InitialUser,
+  initialBusiness: InitialBusiness
+): UserSessionSummary {
+  if (!initialUser) return { isLoggedIn: false };
+  return {
+    isLoggedIn: true,
+    email: initialUser.email,
+    businessName: initialBusiness?.business_name,
+    businessSlug: initialBusiness?.slug,
+  };
+}
+
+function HeaderAuthActions({
+  initialUser,
+  initialBusiness,
+}: {
+  initialUser: InitialUser;
+  initialBusiness: InitialBusiness;
+}) {
+  const session = toSession(initialUser, initialBusiness);
 
   if (session.isLoggedIn) {
     return (
       <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
-        <span className="hidden md:inline-flex items-center gap-1.5 text-xs font-medium text-emerald-800 bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-xl max-w-[180px] truncate">
-          <UserCheck className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-          <span className="truncate">
-            {session.businessName ?? session.email}
-          </span>
-        </span>
         <Link
           href="/dashboard"
           prefetch={false}
-          className="inline-flex items-center gap-1.5 px-3 py-2 sm:px-4 sm:py-2 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-xs sm:text-sm font-semibold shadow-sm shadow-orange-600/20 transition-all whitespace-nowrap"
+          className="inline-flex items-center gap-1.5 px-3 py-2 sm:px-4 sm:py-2 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-xs sm:text-sm font-semibold shadow-sm shadow-orange-600/20 transition-all whitespace-nowrap shrink-0"
         >
           <LayoutDashboard className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
           <span className="sm:hidden">Panel</span>
           <span className="hidden sm:inline">Yönetim Paneli</span>
         </Link>
-        <LogoutButton />
+        <LogoutButton compact />
       </div>
     );
   }
@@ -158,8 +178,14 @@ async function HeaderAuthActions() {
   );
 }
 
-async function HeroActionButtons() {
-  const session = await getUserSessionSummary();
+function HeroActionButtons({
+  initialUser,
+  initialBusiness,
+}: {
+  initialUser: InitialUser;
+  initialBusiness: InitialBusiness;
+}) {
+  const session = toSession(initialUser, initialBusiness);
 
   if (session.isLoggedIn) {
     return (
@@ -226,7 +252,12 @@ async function HeroActionButtons() {
   );
 }
 
-export default function HomePage() {
+// Oturum bilgisi sunucuda çekilip prop olarak geçirildiği için sayfa istek anında
+// (skeleton olmadan) doğru butonlarla render edilir.
+export const instant = false;
+
+export default async function HomePage() {
+  const { initialUser, initialBusiness } = await getUserSessionSummary();
   const softwareApplicationJsonLd = {
     "@context": "https://schema.org",
     "@type": "SoftwareApplication",
@@ -283,8 +314,8 @@ export default function HomePage() {
           ÜST GEZİNME BARI (STICKY NAVBAR)
          ==================================================================== */}
       <header className="w-full border-b border-orange-100/80 bg-white/85 backdrop-blur-md sticky top-0 z-30">
-        <div className="max-w-6xl mx-auto px-3.5 sm:px-6 h-16 flex items-center justify-between gap-2">
-          <div className="flex items-center gap-6">
+        <div className="max-w-7xl mx-auto px-3.5 sm:px-6 h-16 flex items-center justify-between gap-2 lg:gap-4">
+          <div className="flex items-center gap-4 lg:gap-5 xl:gap-8 min-w-0">
             <Link
               href="/"
               aria-label="menuGT Ana Sayfa"
@@ -297,54 +328,51 @@ export default function HomePage() {
               />
             </Link>
 
-            <nav className="hidden md:flex items-center gap-5 text-sm font-semibold text-slate-600">
+            <nav className="hidden md:flex items-center gap-4 lg:gap-5 xl:gap-6 text-sm font-semibold text-slate-600">
               <Link
                 href="/menu"
-                className="text-orange-600 hover:text-orange-700 font-bold flex items-center gap-1 transition-colors"
+                className="text-orange-600 hover:text-orange-700 font-bold flex items-center gap-1 transition-colors whitespace-nowrap shrink-0"
               >
                 <Eye className="w-3.5 h-3.5" />
                 <span>Örnek Menü</span>
               </Link>
               <a
                 href="#nasil-calisir"
-                className="hover:text-orange-600 transition-colors"
+                className="hover:text-orange-600 transition-colors whitespace-nowrap shrink-0"
               >
                 Nasıl Çalışır?
               </a>
               <a
                 href="#sablonlar"
-                className="hover:text-orange-600 transition-colors"
+                className="hover:text-orange-600 transition-colors whitespace-nowrap shrink-0"
               >
                 Şablonlar
               </a>
               <a
                 href="#ucretsiz-paket"
-                className="hover:text-orange-600 transition-colors"
+                className="hover:text-orange-600 transition-colors whitespace-nowrap shrink-0"
               >
                 Ücretsiz Paket
               </a>
               <a
                 href="#sss"
-                className="hover:text-orange-600 transition-colors"
+                className="hover:text-orange-600 transition-colors whitespace-nowrap shrink-0"
               >
                 SSS
               </a>
               <Link
                 href="/hakkinda"
-                className="hover:text-orange-600 transition-colors"
+                className="hover:text-orange-600 transition-colors whitespace-nowrap shrink-0"
               >
                 Hakkında
               </Link>
             </nav>
           </div>
 
-          <Suspense
-            fallback={
-              <div className="h-9 w-28 sm:w-36 rounded-xl bg-slate-100 animate-pulse" />
-            }
-          >
-            <HeaderAuthActions />
-          </Suspense>
+          <HeaderAuthActions
+            initialUser={initialUser}
+            initialBusiness={initialBusiness}
+          />
         </div>
 
         {/* Mobil Hızlı Gezinme Şeridi */}
@@ -414,13 +442,10 @@ export default function HomePage() {
               </p>
 
               {/* Oturum Duyarlı Hero Butonları */}
-              <Suspense
-                fallback={
-                  <div className="h-14 w-64 mx-auto lg:mx-0 rounded-2xl bg-slate-100 animate-pulse" />
-                }
-              >
-                <HeroActionButtons />
-              </Suspense>
+              <HeroActionButtons
+                initialUser={initialUser}
+                initialBusiness={initialBusiness}
+              />
 
               {/* Güven Rozetleri */}
               <div className="pt-2 flex flex-wrap items-center justify-center lg:justify-start gap-x-5 gap-y-2.5 text-xs sm:text-sm font-bold text-slate-800">
